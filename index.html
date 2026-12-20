@@ -1,0 +1,2323 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Prediction markets for your group.">
+  <!-- SITE_API -->
+  <meta name="theme-color" content="#101719">
+  <title>Taoshi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+:root {
+  color-scheme: dark;
+  --bg: #101719;
+  --surface: #172022;
+  --surface-2: #1c2729;
+  --line: #2a383b;
+  --muted: #a3b2b1;
+  --text: #f3f8f5;
+  --mint: #a4f1bb;
+  --mint-dark: #243d32;
+  --rose: #f4aab0;
+  --rose-dark: #3a2b32;
+  --amber: #f5cc88;
+  --display: "Space Grotesk", "DM Sans", system-ui, sans-serif;
+  --body: "DM Sans", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--text); background: var(--bg); font: 1rem/1.55 var(--body); }
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; }
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+button:disabled { opacity: .55; cursor: wait; }
+:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; }
+[hidden] { display: none !important; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3, .brand { font-family: var(--display); }
+h1 { font-size: clamp(2rem, 4.5vw, 3.15rem); line-height: 1.05; letter-spacing: -.055em; }
+h2 { font-size: 1.8rem; letter-spacing: -.045em; line-height: 1.16; }
+h3 { font-size: 1.18rem; letter-spacing: -.025em; line-height: 1.3; }
+.shell { width: min(1184px, calc(100% - 72px)); margin-inline: auto; }
+.site-header { border-bottom: 1px solid var(--line); background: #131b1d; }
+.header-inner { min-height: 72px; display: flex; align-items: center; gap: 56px; }
+.brand { display: inline-flex; align-items: center; gap: 11px; white-space: nowrap; font-weight: 700; font-size: 1.25rem; letter-spacing: -.055em; }
+.brand-accent { color: var(--mint); }
+.brand-icon { display: flex; align-items: end; justify-content: center; gap: 2px; padding-bottom: 8px; width: 34px; height: 34px; background: var(--mint); color: #163727; border-radius: 9px; }
+.brand-icon i { width: 4px; border-radius: 1.5px; background: currentColor; height: 7px; }
+.brand-icon i:nth-child(2) { height: 12px; }
+.brand-icon i:nth-child(3) { height: 17px; }
+#main-nav { align-self: stretch; display: flex; gap: 29px; }
+#main-nav a { border-bottom: 2px solid transparent; display: flex; align-items: center; font-weight: 600; font-size: .91rem; color: var(--muted); white-space: nowrap; }
+#main-nav a:hover, #main-nav a[aria-current] { color: var(--text); }
+#main-nav a[aria-current] { border-color: var(--mint); }
+.header-tools { display: flex; align-items: center; gap: 13px; margin-left: auto; }
+.mode { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border: 1px solid var(--line); color: var(--muted); border-radius: 99px; white-space: nowrap; font-size: .81rem; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); display: inline-block; flex: 0 0 auto; }
+.avatar { border: 1px solid #42594e; background: #253a30; color: var(--mint); width: 35px; height: 35px; border-radius: 50%; font-size: .76rem; font-weight: 700; }
+.profile-wrap { position: relative; display: flex; }
+.avatar:hover, .avatar[aria-expanded="true"] { border-color: var(--mint); }
+.profile-panel { position: absolute; z-index: 10; top: calc(100% + 12px); right: 0; width: min(310px, calc(100vw - 30px)); max-height: calc(100dvh - 80px); overflow: auto; padding: 17px; background: var(--surface); border: 1px solid #4a6259; border-radius: 13px; box-shadow: 0 14px 36px #0006; }
+.profile-panel .modal-head { align-items: center; margin-bottom: 5px; }
+.profile-panel h2 { font-size: 1.35rem; }
+.profile-panel .close { width: 29px; height: 29px; }
+.profile-panel p { font-size: .9rem; margin-bottom: 15px; }
+.profile-panel .button { flex: auto; }
+.main { padding: 39px 0 54px; min-height: calc(100dvh - 146px); }
+.intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 27px; }
+.intro p, .muted { color: var(--muted); }
+.intro p { margin-top: 9px; }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-2); color: var(--text); padding: 9px 14px; font-weight: 700; font-size: .92rem; line-height: 1.35; min-height: 42px; text-align: center; }
+.button:hover { border-color: #597067; background: #283739; }
+.button.primary { background: var(--mint); color: #122d21; border-color: transparent; }
+.button.primary:hover { background: #c2f8d2; }
+.button.quiet { background: transparent; }
+.plus { font-size: 1.15em; line-height: 1; }
+.hero { display: grid; grid-template-columns: 1fr 1.18fr; overflow: hidden; border-radius: 17px; border: 1px solid #36534a; background: linear-gradient(108deg, #1c3029, #192c26 60%, #1a3028); min-height: 306px; position: relative; }
+.hero-copy { padding: 31px 0 32px 33px; position: relative; z-index: 1; align-self: center; }
+.hero h2 { font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.05; margin-bottom: 14px; max-width: 530px; letter-spacing: -.055em; }
+.hero h2 a:hover, .card h3 a:hover { color: var(--mint); }
+.hero-meta { color: #b8c9c0; font-size: .91rem; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.hero-meta span + span::before, .card-meta span + span::before { content: "·"; margin-right: 10px; color: #81958a; }
+.hero .trade { margin-top: 22px; max-width: 330px; }
+.hero .trade .yes { color: #142c21; background: var(--mint); }
+.hero .trade .yes:hover { background: #c4f8d3; }
+.hero .trade .no { background: #293632; color: #f2c7c9; border-color: #55615a; }
+.hero .trade .no:hover { background: #3c4440; }
+.chart { min-width: 0; position: relative; align-self: stretch; padding: 25px 27px 24px 30px; display: flex; flex-direction: column; justify-content: center; }
+.chart-readout { position: relative; display: flex; gap: 11px; align-items: baseline; }
+.chart-value { font: 700 clamp(2.2rem, 5vw, 3.45rem)/1 var(--display); letter-spacing: -.075em; color: var(--mint); }
+.chart-label { font-size: .88rem; color: #c0d0c7; }
+.chart canvas { display: block; width: 100%; height: 154px; margin-top: 8px; }
+.chart-dates { display: flex; justify-content: space-between; gap: 8px; margin-right: 39px; color: #a3b9ac; font-size: .78rem; }
+.market-section { margin-top: 33px; }
+.section-title { margin-bottom: 14px; }
+.count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; background: var(--surface-2); border-radius: 99px; font-size: .76rem; font-variant-numeric: tabular-nums; }
+.filter[aria-pressed="true"] .count { background: var(--mint-dark); color: var(--mint); }
+.market-controls { display: flex; align-items: center; justify-content: space-between; gap: 11px; margin-bottom: 17px; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.filter { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 6px 10px; border-radius: 8px; color: var(--muted); border: 1px solid transparent; background: transparent; font-size: .88rem; font-weight: 600; }
+.filter:hover { color: var(--text); }
+.filter[aria-pressed="true"] { color: var(--text); background: var(--surface-2); border-color: var(--line); }
+.search { display: flex; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--line); padding: 0 11px; border-radius: 8px; width: min(240px, 100%); }
+.search:focus-within { border-color: var(--mint); }
+.search-icon { width: 12px; height: 12px; border: 1.5px solid var(--muted); border-radius: 50%; position: relative; flex: 0 0 12px; margin-bottom: 3px; }
+.search-icon::after { content: ""; background: var(--muted); width: 5px; height: 1.5px; position: absolute; left: 8px; top: 9px; transform: rotate(45deg); }
+.search input { min-width: 0; width: 100%; padding: 8px 1px; outline: none; border: 0; background: transparent; color: var(--text); font-size: .89rem; }
+input::placeholder, textarea::placeholder { color: #9baaa9; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 13px; padding: 17px; min-width: 0; display: flex; flex-direction: column; }
+.card:hover { border-color: #435a55; }
+.card-top { display: flex; gap: 10px; align-items: center; }
+.category { color: var(--muted); font-size: .83rem; font-weight: 600; }
+.category-icon { border-radius: 9px; display: inline-grid; place-items: center; width: 37px; height: 37px; flex: 0 0 37px; font-size: 1.18rem; border: 1px solid #536a68; color: #b6ebd0; background: #273e38; line-height: 1; }
+.category-icon.technology { background: #302b49; border-color: #50476d; color: #d5c0ff; }
+.category-icon.sports { background: #234033; border-color: #3b644d; color: #a4f1bb; }
+.category-icon.business { background: #423627; border-color: #69533a; color: #ffd69e; }
+.category-icon.culture { background: #3d2b3b; border-color: #604358; color: #ffc1da; }
+.category-icon.community { background: #27394a; border-color: #405968; color: #b2d8fc; }
+.badge { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; border-radius: 6px; padding: 2px 7px; white-space: nowrap; font-size: .76rem; color: var(--mint); background: #233a30; }
+.badge .dot { width: 5px; height: 5px; }
+.badge.closed { color: var(--amber); background: #39332a; }
+.badge.resolved { color: #bfd5ff; background: #27354b; }
+.card h3 { margin-bottom: 12px; min-height: 2.55em; }
+.card-top + h3 { margin-top: 12px; }
+.card-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 1px 10px; font-size: .82rem; color: var(--muted); margin-bottom: 13px; }
+.trade { display: flex; gap: 7px; margin-top: auto; }
+.trade button { flex: 1; padding: 8px 9px; display: flex; align-items: center; justify-content: space-between; }
+.yes { background: var(--mint-dark); color: var(--mint); border-color: #385b48; }
+.yes:hover { background: #304c3c; border-color: #749a80; }
+.no { background: var(--rose-dark); color: var(--rose); border-color: #553b45; }
+.no:hover { background: #4a3640; border-color: #906774; }
+.trade strong { font-variant-numeric: tabular-nums; }
+.trade button:disabled { cursor: default; opacity: .65; }
+.supply { margin-top: 11px; color: var(--mint); font-size: .91rem; }
+.card-link { display: block; text-align: center; margin-top: auto; }
+.footer { display: flex; justify-content: space-between; gap: 12px; padding: 16px 0 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: .82rem; }
+.footer span:first-child { color: #c4d1cc; font-weight: 700; }
+.empty { grid-column: 1 / -1; border: 1px dashed var(--line); border-radius: 12px; padding: 27px; color: var(--muted); }
+.loading { color: var(--muted); padding-top: 20px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 13px; padding: 22px; }
+.panel + .panel { margin-top: 14px; }
+.panel h2 { font-size: 1.42rem; margin-bottom: 10px; }
+.panel .result-heading { font-size: 2rem; margin-bottom: 14px; }
+.result-value { padding: 15px; border-radius: 10px; text-align: center; font: 700 1.55rem/1.2 var(--display); background: var(--surface-2); }
+.result-value[data-outcome="YES"] { background: var(--mint); color: #142c21; }
+.result-value[data-outcome="NO"] { background: var(--rose); color: #421d25; }
+.panel p + p { margin-top: .65em; }
+.signin { max-width: 480px; margin: 5vh auto 0; padding: 27px; }
+.signin h1 { font-size: 2.2rem; }
+.signin p { margin: 12px 0 19px; }
+.breadcrumb { display: inline-block; color: var(--muted); font-size: .9rem; margin-bottom: 15px; }
+.breadcrumb:hover { color: var(--mint); }
+.detail { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(290px, 1fr); gap: 17px; }
+.detail-heading { margin-bottom: 23px; }
+.detail-heading .card-top { justify-content: flex-start; margin-bottom: 13px; }
+.detail-heading .badge { margin-left: 3px; }
+.detail-heading h1 { max-width: 870px; }
+.detail-heading .hero-meta { margin-top: 11px; }
+.detail-chart { margin: 0; padding: 16px 0 5px; }
+.detail-chart canvas { height: 175px; }
+.rules { white-space: pre-wrap; overflow-wrap: anywhere; }
+.stack { display: grid; gap: 11px; align-content: start; }
+.stack .panel { margin: 0; }
+.updates, .updates .form, .updates label, .updates input { min-width: 0; }
+.updates input { font-size: 1rem; font-weight: 400; }
+.subscription-status { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 7px; color: var(--rose); font-size: .95rem; font-weight: 600; }
+.subscription-status.subscribed { color: var(--mint); }
+.subscription-email { overflow-wrap: anywhere; color: var(--text); font-size: .88rem; font-weight: 400; }
+.panel .trade + p, .panel .muted + .button { margin-top: 11px; }
+.list { list-style: none; padding: 0; margin: 0; }
+.list li { border-top: 1px solid var(--line); padding: 13px 0; }
+.list li:last-child { padding-bottom: 0; }
+.list-title { display: flex; gap: 14px; justify-content: space-between; align-items: baseline; }
+.balance-amount { flex-shrink: 0; white-space: nowrap; }
+.list-title a:hover { color: var(--mint); }
+.bettors { container-type: inline-size; min-width: 0; }
+.bettor-basis { font-size: .87rem; }
+.bettor-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 16px; font-variant-numeric: tabular-nums; }
+.bettor-column:first-child { padding-right: 18px; }
+.bettor-column + .bettor-column { border-left: 1px solid var(--line); padding-left: 18px; }
+.bettor-column h3 { display: flex; justify-content: space-between; gap: 4px; align-items: center; font-size: 1rem; padding-bottom: 9px; }
+.bettor-column ol { margin: 0; padding: 0; list-style: none; }
+.bettor-column li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; padding: 11px 0; border-top: 1px solid var(--line); line-height: 1.35; }
+.bettor-column li:last-child { padding-bottom: 0; }
+.bettor-name { font-weight: 500; overflow-wrap: anywhere; }
+.bettor-stake { grid-column: 1 / -1; color: var(--muted); font-size: .83rem; overflow-wrap: anywhere; }
+.bettor-column p { font-size: .87rem; border-top: 1px solid var(--line); padding-top: 11px; }
+@container (max-width: 430px) {
+  .bettor-column:first-child { padding-right: 10px; }
+  .bettor-column + .bettor-column { padding-left: 10px; }
+  .bettor-column li { grid-template-columns: minmax(0, 1fr); font-size: .92rem; }
+  .bettor-column h3 { flex-wrap: wrap; }
+}
+.bettor-visibility { margin-top: 14px; }
+.bettor-visibility .button[aria-pressed="true"] { border-color: var(--mint); }
+.list .meta { color: var(--muted); font-size: .85rem; }
+.list .button { margin-top: 8px; }
+.bet-actions { display: flex; align-items: flex-start; gap: 12px; margin-top: 10px; }
+.bet-actions .button { margin-top: 0; }
+.activity-updates { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; width: min(100%, 430px); }
+.activity-updates .field { min-width: 0; height: 42px; }
+.activity-updates .form-error { grid-column: 1 / -1; grid-row: 2; }
+@media (max-width: 640px) {
+  .bet-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .bet-actions .button { padding-inline: 5px; }
+  .activity-updates { display: contents; }
+  .activity-updates .field, .activity-updates .subscription-status { grid-column: 1 / -1; grid-row: 1; }
+  .activity-updates .form-error { grid-row: 3; }
+  .activity-updates:only-child .button { grid-column: 1 / -1; }
+}
+.pill-yes { color: var(--mint); }
+.pill-no { color: var(--rose); }
+dialog { width: min(490px, calc(100% - 26px)); max-height: calc(100% - 28px); overflow: auto; border: 1px solid #4a6259; border-radius: 15px; padding: 23px; background: var(--surface); color: var(--text); }
+dialog::backdrop { background: #060e10b8; backdrop-filter: blur(3px); }
+.modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 13px; }
+.modal-head h2 { overflow-wrap: anywhere; }
+.close { flex: 0 0 auto; width: 34px; height: 34px; border: 1px solid var(--line); color: var(--text); background: transparent; border-radius: 8px; font-size: 1.2rem; line-height: 1; }
+.close:hover { background: var(--surface-2); }
+.form { display: grid; gap: 12px; }
+.form label { display: grid; gap: 5px; color: #dce6e3; font-weight: 600; font-size: .9rem; }
+.field { background: #10191a; color: var(--text); padding: 9px 10px; border: 1px solid #435657; border-radius: 8px; width: 100%; }
+.bet-updates { display: grid; gap: 7px; min-width: 0; }
+.bet-updates label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.bet-updates input[type=checkbox] { accent-color: var(--mint); margin: 0; width: 17px; height: 17px; }
+.bet-updates .field { min-width: 0; }
+.stake-field { display: grid; gap: 5px; min-width: 0; }
+.stake-row { display: flex; gap: 6px; }
+.stake-row input { min-width: 0; font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stake-row .button { flex: 0 0 44px; min-height: 44px; padding: 0; }
+.stake-row svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.stake-row .button:disabled { color: #788080; background: var(--surface); border-color: var(--line); opacity: 1; cursor: not-allowed; }
+select.field { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 16px) 52%, calc(100% - 11px) 52%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 26px; }
+textarea.field { resize: vertical; min-height: 85px; }
+.invite-result { display: grid; gap: 6px; min-width: 0; font-size: .9rem; font-weight: 600; }
+.invite-row { display: flex; align-items: center; gap: 10px; padding: 9px 8px 9px 12px; border-radius: 9px; background: var(--bg); }
+#invite-link { flex: 1; min-width: 0; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; font-weight: 400; }
+#copy-invite { display: grid; place-items: center; flex: none; width: 34px; height: 34px; padding: 0; border: 1px solid #42594e; border-radius: 8px; background: var(--mint-dark); color: var(--mint); }
+#copy-invite:hover { background: #324e3d; }
+#copy-invite:active { background: #42594e; }
+#copy-status { color: var(--mint); font-weight: 400; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+.form-note, .form-error { font-size: .88rem; }
+.form-error { color: var(--rose); }
+.form-error:empty { display: none; }
+.dialog-text { margin-bottom: 12px; }
+.settle-buttons { display: flex; flex-wrap: wrap; gap: 7px; }
+.payment-details { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 13px; }
+.payment-details p { margin-bottom: 10px; }
+.toast { position: fixed; right: 18px; bottom: 18px; z-index: 1; padding: 10px 15px; max-width: calc(100% - 36px); border: 1px solid #527667; border-radius: 9px; background: #20372e; color: var(--text); box-shadow: 0 10px 25px #0006; }
+.toast:empty { display: none; }
+@media (max-width: 900px) {
+  .shell { width: calc(100% - 44px); }
+  .header-inner { gap: 31px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-copy { padding-left: 24px; }
+  .chart { padding-inline: 18px; }
+}
+@media (max-width: 720px) {
+  .market-controls { align-items: flex-start; flex-direction: column; }
+  .search { width: 100%; }
+}
+@media (max-width: 455px) {
+  .filters { width: 100%; gap: 2px; justify-content: space-between; }
+  .filter { padding: 6px 4px; font-size: .82rem; gap: 4px; }
+  .count { min-width: 18px; height: 18px; padding: 0 4px; }
+}
+@media (max-width: 640px) {
+  .shell { width: calc(100% - 30px); }
+  .header-inner { min-height: 0; display: grid; grid-template-columns: 1fr auto; gap: 0 8px; }
+  .brand, .header-tools { margin: 12px 0; }
+  .header-tools { justify-self: end; }
+  #main-nav { grid-row: 2; grid-column: 1 / -1; gap: 23px; min-height: 37px; }
+  #main-nav a { padding-bottom: 6px; }
+  .main { padding-block: 25px 35px; }
+  .intro { align-items: flex-start; flex-wrap: wrap; margin-bottom: 17px; }
+  .intro p { font-size: .96rem; }
+  .hero, .detail { grid-template-columns: minmax(0, 1fr); }
+  .hero-copy { padding: 20px 18px 4px; }
+  .hero h2 { font-size: 2rem; }
+  .hero .trade { margin-top: 15px; max-width: none; }
+  .chart { padding: 12px 18px 16px; }
+  .chart canvas { height: 110px; }
+  .chart-dates { margin-right: 36px; }
+  .market-section { margin-top: 24px; }
+  .grid { grid-template-columns: 1fr; gap: 10px; }
+  .card h3 { min-height: unset; }
+  .detail-chart canvas { height: 150px; }
+  .panel { padding: 16px; }
+  .signin { margin-top: 0; }
+}
+
+.chat-link, .chat-preview { color: var(--text); font: inherit; background: var(--surface); border: 1px solid var(--line); }
+.chat-link, .chat-new, .chat-heading, .chat-preview-line { display: flex; align-items: center; gap: 7px; }
+.chat-link { padding: 4px 9px; border-radius: 99px; font-size: .84rem; font-weight: 600; }
+.chat-link svg, .chat-heading svg { color: var(--mint); flex: none; }
+.chat-link svg { width: 16px; height: 16px; }
+.chat-new { color: var(--mint); gap: 5px; font-size: .79rem; font-weight: 600; white-space: nowrap; }
+.chat-preview { display: block; text-align: left; width: 100%; padding: 14px 20px; margin-bottom: 17px; border-radius: 13px; }
+.chat-preview:hover, .chat-link:hover { border-color: #537563; background: #192826; }
+.chat-heading { font-size: 1.06rem; font-weight: 700; gap: 9px; }
+.chat-chevron { margin-left: auto; }
+.chat-heading .count { color: var(--muted); background: #253435; }
+.chat-preview-line, .chat-prompt { margin-top: 5px; font-size: .9rem; color: #c2cfcc; }
+.chat-prompt { display: block; color: var(--muted); }
+.chat-preview-line strong { max-width: 30%; flex: none; color: var(--text); }
+.chat-preview-line strong, .chat-preview-line span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-preview-line time { margin-left: auto; white-space: nowrap; color: var(--muted); font-size: .76rem; }
+.chat-link[aria-expanded="true"] { color: var(--mint); border-color: #567965; background: var(--mint-dark); }
+.chat-preview[aria-expanded="true"] { display: none; }
+#market-chat {
+  display: flex; flex-direction: column; height: clamp(360px, 56dvh, 540px);
+  background: var(--surface); border: 1px solid #405651; border-radius: 13px; margin-bottom: 17px;
+}
+.chat-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px 0; }
+#chat-divider { display: none; }
+@media (max-width: 1023px) {
+  #event-heading:not(:empty) + #market-chat .chat-event { display: none; }
+}
+@media (min-width: 1024px) {
+  body:has(#market-chat:not([hidden])) { padding-right: var(--chat-width, 30vw); }
+  #market-chat {
+    position: fixed; inset: 0 0 0 auto; z-index: 5; width: var(--chat-width, 30vw); height: 100dvh;
+    margin: 0; border-width: 0 0 0 1px; border-radius: 0; box-shadow: -4px 0 20px #0002;
+  }
+  .chat-top { padding: 20px 20px 6px; }
+  #chat-divider {
+    display: grid; place-items: center; position: absolute; z-index: 1; top: 0; bottom: 0; left: -6px;
+    width: 12px; touch-action: none; cursor: col-resize; user-select: none;
+  }
+  #chat-divider::after { content: ''; width: 4px; height: 50px; border-radius: 4px; background: #658178; }
+  #chat-divider:is(:hover, :focus-visible, :active)::after { background: var(--mint); }
+  body:has(#chat-divider:active) { cursor: col-resize; user-select: none; }
+  body:has(#market-chat:not([hidden])) .shell { width: min(1184px, calc(100% - 48px)); }
+  body:has(#market-chat:not([hidden])) .header-inner { gap: 26px; }
+  body:has(#market-chat:not([hidden])) #main-nav { gap: 18px; }
+  body:has(#market-chat:not([hidden])) .toast { right: calc(var(--chat-width) + 18px); }
+  body:has(#market-chat:not([hidden])) .grid { grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); }
+  body:has(#market-chat:not([hidden])) .detail-heading h1 { font-size: clamp(2.2rem, 3.4vw, 3rem); }
+}
+#market-chat { --tape: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+.chat-top { gap: 6px; }
+.chat-top h2 { display: flex; align-items: center; gap: 10px; font: 700 1rem var(--display); letter-spacing: .065em; text-transform: uppercase; }
+#floor-status { box-shadow: 0 0 0 4px #a4f1bb16; }
+#floor-status.offline { background: var(--amber); box-shadow: none; }
+#trade-audio { margin-left: auto; display: grid; place-items: center; color: var(--muted); }
+#trade-audio[aria-pressed="true"] { color: var(--mint); }
+#trade-audio[aria-pressed="false"] .active-sound, #trade-audio[aria-pressed="true"] .muted-sound { display: none; }
+.chat-event { padding: 1px 18px 0; color: var(--muted); font-size: .88rem; overflow-wrap: anywhere; }
+#floor-ticker { margin: 12px 15px 0; }
+.floor-quotes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.floor-quote { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; padding: 9px; border-radius: 7px; font: 700 .74rem var(--tape); }
+.floor-quote.pill-yes, .floor-position.pill-yes { background: var(--mint-dark); }
+.floor-quote.pill-no, .floor-position.pill-no { background: var(--rose-dark); }
+.floor-quote strong { font-size: 1.18rem; letter-spacing: -.05em; }
+.floor-quote small { margin-left: auto; font-size: .66rem; font-weight: 500; }
+.floor-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; margin-top: 7px; }
+.floor-stats strong { margin-left: auto; color: var(--text); }
+.chat-filters { display: flex; padding: 5px 15px 0; gap: 16px; border-bottom: 1px solid var(--line); }
+.chat-filters .filter { padding-inline: 3px; border-radius: 0; min-height: 38px; border-width: 0 0 2px; }
+.chat-filters [aria-pressed="true"] { color: var(--mint); background: transparent; border-color: var(--mint); }
+#chat-thread { overflow-y: auto; flex: 1; min-height: 0; padding: 0 15px 8px; overscroll-behavior: contain; overflow-anchor: none; background: #10191a; }
+#chat-list { list-style: none; margin: 0; padding: 0; overflow-wrap: anywhere; }
+#chat-list time { color: var(--muted); font: .68rem var(--tape); white-space: nowrap; }
+.floor-day { text-transform: uppercase; color: var(--muted); font: .68rem var(--tape); letter-spacing: .05em; display: flex; align-items: center; gap: 10px; margin: 15px 0 8px; }
+.floor-day::before, .floor-day::after { content: ''; height: 1px; background: var(--line); flex: 1; }
+.chat-message { padding: 11px 1px; }
+.chat-message > div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; font-size: .9rem; }
+.chat-message time { margin-left: auto; }
+.chat-message p { line-height: 1.45; margin-top: 4px; white-space: pre-wrap; font-size: .96rem; }
+.floor-position { display: inline-block; text-transform: uppercase; padding: 3px 5px; border-radius: 4px; font: 600 .66rem var(--tape); background: var(--surface-2); }
+.floor-position:not(.pill-yes, .pill-no) { color: var(--muted); }
+.trade-row { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: baseline; gap: 3px 7px; padding: 8px 0; font: .74rem/1.45 var(--tape); border-bottom: 1px solid #243233; }
+.trade-row b { font-size: .68rem; }
+.trade-name { color: #dae5e2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trade-shares { grid-column: 2 / -1; text-align: right; font-size: .7rem; }
+.floor-notice { text-align: center; padding: 7px 4px; color: var(--amber); background: #302d222e; font-size: .78rem; font-weight: 600; }
+.chat-footer { padding: 12px 15px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+.chat-footer:has(form[hidden], #chat-signin[hidden]):has(.form-error:empty):has(#chat-retry[hidden]) { display: none; }
+.chat-footer .form-error:not(:empty), #chat-retry { margin-bottom: 10px; }
+#chat-signin, #chat-older { width: 100%; }
+#chat-older { margin-top: 15px; }
+.chat-compose { display: flex; gap: 8px; align-items: stretch; }
+.chat-compose textarea.field { resize: none; min-height: 44px; min-width: 0; font: inherit; line-height: 1.35; }
+.chat-compose button:disabled { cursor: default; }
+.chat-empty { text-align: center; margin-top: 30px; font-size: .91rem; }
+@media (max-width: 640px) {
+  .chat-preview { padding: 12px 14px; }
+  .chat-preview-line { font-size: .84rem; }
+  .chat-preview-line time { font-size: .7rem; }
+  #chat-thread { overscroll-behavior: auto; }
+}
+@media (max-width: 1023px) {
+  #market-chat { height: clamp(390px, 62dvh, 575px); }
+  #floor-ticker { margin-top: 8px; }
+}
+@media (min-width: 1024px) and (max-height: 510px) {
+  .chat-top, .chat-footer { padding-block: 5px; }
+  .chat-event, .floor-stats { display: none; }
+  #floor-ticker { margin-top: 2px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #floor-status:not(.offline) { animation: floor-pulse 2.8s ease-in-out infinite; }
+  .floor-fresh { animation: trade-flash 1.1s ease-out; }
+  @keyframes floor-pulse { 50% { box-shadow: 0 0 0 5px #a4f1bb35; } }
+  @keyframes trade-flash { from { background-color: #98ddbc2b; filter: brightness(1.45); } }
+}
+
+/* Three outcomes use the same palette throughout the market and trading floor. */
+.pill-a, [data-outcome="A"] { --tone:#a4f1bb; }
+.pill-b, [data-outcome="B"] { --tone:#88c3ff; }
+.pill-c, [data-outcome="C"] { --tone:#ffc079; }
+.pill-a,.pill-b,.pill-c,.floor-position[class*="pill-"],.result-value[data-outcome]:not([data-outcome="VOID"]) { color:var(--tone); }
+.trade { flex-direction:column; gap:9px; }
+.trade .button, .floor-quote, .result-value[data-outcome]:not([data-outcome="VOID"]) {
+  color:var(--tone); background:color-mix(in srgb,var(--tone) 10%,#162022);
+  border:1px solid color-mix(in srgb,var(--tone) 28%,transparent);
+}
+.trade .button { padding:12px 15px; font-size:1rem; }
+.trade .button:hover { border-color:var(--tone); background:color-mix(in srgb,var(--tone) 17%,#162022); }
+.trade .button span::before,.chart-readout span::before {
+  content:""; background:var(--tone); display:inline-block; vertical-align:middle; width:8px; height:8px; margin-right:8px; border-radius:50%;
+}
+.trade .button strong { font:700 1.16rem var(--display); }
+.floor-quotes { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.floor-quote { padding:7px; align-content:space-between; overflow-wrap:anywhere; }
+.trade-row b { white-space:normal; overflow-wrap:anywhere; }
+.chart-readout { flex-wrap:wrap; gap:6px 18px; font-size:.91rem; font-weight:500; }
+.chart-readout b { font-variant-numeric:tabular-nums; margin-left:3px; }
+.chart canvas { cursor:crosshair; height:190px; }
+.chart-note { text-align:center; color:var(--muted); font-size:.83rem; margin-top:7px; }
+.bettor-columns { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.bettor-column:nth-child(2) { padding-right:18px; }
+.bettor-column h3 { flex-wrap:wrap; }
+@container (max-width:500px) {
+  .bettor-columns { grid-template-columns:1fr; gap:18px; }
+  .bettor-columns .bettor-column { padding:0; border:0; }
+}
+.panel:has(.detail-chart) { background:linear-gradient(150deg,#1b2d29,#172123); border-color:#314a41; }
+.panel [data-close-market] { margin-top:11px; color:var(--amber); }
+@media(max-width:760px) {
+  .detail { grid-template-columns:1fr; }
+  .detail .stack { display:contents; }
+  .detail .panel:has(.detail-chart) { order:-2; }
+  .detail .panel:has(.trade),.detail .panel:has([data-resolve]),.detail .panel:has(.result-value) { order:-1; }
+  .chart.detail-chart { padding:14px 0 4px; }
+  .chart canvas { height:146px; }
+  .chart-readout { font-size:.8rem; gap:5px 12px; }
+}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#markets" aria-label="Taoshi home"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span><span>Tao<span class="brand-accent">shi</span></span></a>
+      <nav id="main-nav" aria-label="Main navigation">
+        <a href="#markets" data-nav="markets">Markets</a>
+        <a href="#activity" data-nav="activity">My activity</a>
+        <a href="#balances" data-nav="balances">Balances</a>
+      </nav>
+      <div class="header-tools" id="header-tools"></div>
+    </div>
+  </header>
+  <main class="shell main" id="market-main" tabindex="-1">
+    <div id="event-heading"></div>
+    <aside id="market-chat" aria-labelledby="chat-title" hidden></aside>
+    <div id="app"><p class="loading">Loading markets…</p></div>
+  </main>
+  <dialog id="modal" aria-labelledby="modal-title"></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <footer class="shell footer"><span>Taoshi</span><span id="footer-mode"></span></footer>
+  <script>
+const Market = (() => {
+  const FEATURED_ID = 'first-words';
+  const SIDES = ['A','B','C'];
+  const MAX_POOL = 99999999999999;
+  const status = event => event.outcome ? 'resolved' : event.closedAt ? 'closed' : 'open';
+  const total = pools => SIDES.reduce((sum,key) => sum + pools[key],0);
+  function shares(pools) {
+    const sum = total(pools);
+    return Object.fromEntries(SIDES.map(key => [key,sum ? pools[key]*100/sum : 100/3]));
+  }
+
+  function parseStake(value) {
+    const match = /^\d{1,12}(\.\d{1,2})?$/.exec(String(value).trim());
+    if (!match) return null;
+    const [whole, fraction = ''] = match[0].split('.');
+    const cents = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
+    return cents > 0 ? cents : null;
+  }
+
+  function checkBet(event, bet, now = Date.now()) {
+    if (!event || status(event, now) !== 'open') throw new Error('This market is closed for betting.');
+    if (event.invalidLimits) throw new Error('The organizer needs to correct the market’s bet limits.');
+    if (!SIDES.includes(bet.side)) throw new Error('Choose one of the three outcomes.');
+    if (!Number.isSafeInteger(bet.cents) || bet.cents < 1) {
+      throw new Error('Enter a positive stake with up to two decimal places.');
+    }
+    const unit = event.currency === 'PTS' ? 'points' : event.currency;
+    if (event.minBetCents && bet.cents < event.minBetCents) {
+      throw new Error(`The minimum per bet is ${(event.minBetCents / 100).toFixed(2)} ${unit}.`);
+    }
+    if (event.maxBetCents && bet.cents > event.maxBetCents) {
+      throw new Error(`The maximum per bet is ${(event.maxBetCents / 100).toFixed(2)} ${unit}.`);
+    }
+    if (event.bets.reduce((sum, item) => sum + item.cents, bet.cents) > MAX_POOL) {
+      throw new Error('The amount exceeds the maximum this ledger can store.');
+    }
+    if (typeof bet.id !== "string" || !/^[a-zA-Z0-9-]{16,80}$/.test(String(bet.id))) throw new Error('Invalid bet reference.');
+  }
+
+  function splitUnits(weights, units) {
+    const total = [...weights.values()].reduce((sum, weight) => sum + weight, BigInt(0));
+    if (!total) return new Map();
+    const parts = [...weights].map(([id, weight]) => {
+      const product = weight * BigInt(units);
+      return { id, amount: Number(product / total), remainder: product % total };
+    }).sort((a, b) => a.remainder === b.remainder ? a.id.localeCompare(b.id) : (a.remainder > b.remainder ? -1 : 1));
+    const extra = units - parts.reduce((sum, part) => sum + part.amount, 0);
+    return new Map(parts.map(({ id, amount }, i) => [id, amount + Number(i < extra)]));
+  }
+
+  function recordBetChange(event, bet) {
+    if (!bet.removedAt) {
+      event.bets.push(bet);
+      return;
+    }
+    event.bets = event.bets.filter(item => item.id !== bet.id);
+    if (!event.removedBets) event.removedBets = [];
+    event.removedBets.push(bet);
+  }
+
+  function allocatePool(bets, outcome, net, weight) {
+    const winners = new Map();
+    const zero = BigInt(0);
+    let totalWeight = zero;
+    let losingPool = 0;
+    for (const bet of bets) {
+      if (bet.side !== outcome) { losingPool += bet.cents; continue; }
+      const shareWeight = weight(bet);
+      totalWeight += shareWeight;
+      winners.set(bet.userId, (winners.get(bet.userId) || zero) + shareWeight);
+    }
+    if (!totalWeight || !losingPool) return;
+
+    // Allocate every cent, then offset each user's positions across all outcomes.
+    for (const [id, cents] of splitUnits(winners, losingPool)) net[id] = (net[id] || 0) + cents;
+    for (const bet of bets) {
+      if (bet.side !== outcome) net[bet.userId] = (net[bet.userId] || 0) - bet.cents;
+    }
+  }
+
+  function settlements(event) {
+    if (!SIDES.includes(event.outcome)) return [];
+    const net = Object.create(null);
+    allocatePool(event.bets, event.outcome, net, bet => BigInt(bet.cents));
+
+    const ids = Object.keys(net).sort();
+    const debtors = ids.filter(id => net[id] < 0);
+    const creditors = ids.filter(id => net[id] > 0);
+    const transfers = [];
+    let debtor = 0;
+    let creditor = 0;
+    while (debtor < debtors.length && creditor < creditors.length) {
+      const from = debtors[debtor];
+      const to = creditors[creditor];
+      const cents = Math.min(-net[from], net[to]);
+      transfers.push({ id: from + ':' + to, from, to, cents });
+      net[from] += cents;
+      net[to] -= cents;
+      if (!net[from]) debtor++;
+      if (!net[to]) creditor++;
+    }
+    return transfers;
+  }
+
+  function settlementRows(event, user, names) {
+    return settlements(event).filter(transfer => user.admin || transfer.from === user.id || transfer.to === user.id)
+      .map(transfer => ({
+        ...transfer, fromName: names.get(transfer.from) || 'Former member',
+        toName: names.get(transfer.to) || 'Former member',
+        state: event.ledger[transfer.id] || ''
+      }));
+  }
+
+
+  function marketSummary(event, names, organizer, now, speakerKey) {
+    const {id,title,choices,openedAt,closedAt,outcome,rules,showBettors,minBetCents,maxBetCents} = event;
+    const pools = {A:0,B:0,C:0};
+    const log = [];
+    const history = [{at:openedAt, values:shares(pools)}];
+    const visible = organizer || showBettors;
+    const byUser = new Map();
+    for (const bet of [...event.bets,...event.removedBets]) {
+      const {at,side,cents,userId,removedAt} = bet;
+      const info = {side,cents,name:names.get(userId) || 'Former member'};
+      log.push({...info,at,action:'Added'});
+      if (removedAt) {
+        log.push({...info,at:removedAt,action:'Removed'});
+        continue;
+      }
+      if (!byUser.has(userId)) byUser.set(userId,{name:info.name,speaker:speakerKey?.(id,userId),A:0,B:0,C:0});
+      byUser.get(userId)[side] += cents;
+    }
+    log.sort((a,b) => a.at.localeCompare(b.at));
+    for (const entry of log) {
+      pools[entry.side] += entry.action === 'Added' ? entry.cents : -entry.cents;
+      history.push({at:entry.at, values:shares(pools)});
+    }
+    return {id,title,category:'Meetup',currency:'HKD',choices,openedAt,closedAt,outcome,rules,showBettors,minBetCents,maxBetCents,
+      pools,history,bettorCount:byUser.size,bettors:visible ? [...byUser.values()] : null,
+      log:visible ? log.reverse() : []};
+  }
+
+  function bettorLists(event) {
+    const sum = total(event.pools);
+    const pct = cents => sum ? Number((cents*100/sum).toFixed(1)) : 0;
+    return {byStake:true,lists:SIDES.map(side => ({side,percent:pct(event.pools[side]),
+      entries:(event.bettors||[]).filter(row=>row[side]).map(row=>({
+        name:row.name,speaker:row.speaker,cents:row[side],percent:pct(row[side])
+      })).sort((a,b)=>b.cents-a.cents)}))};
+  }
+
+  function browse(events, users = [], now = Date.now(), speakerKey) {
+    const names = new Map(users.map(person => [person.id, person.name]));
+    return { user: null, events: events.map(event => marketSummary(event, names, false, now, speakerKey)) };
+  }
+
+  function publicState(data, userId, now = Date.now(), speakerKey) {
+    const user = data.users.find(person => person.id === userId);
+    if (!user) throw new Error('Your invite code is invalid.');
+    const names = new Map(data.users.map(person => [person.id, person.name]));
+    return {
+      user: { id: user.id, name: user.name, admin: user.admin },
+      archivedBalanceEvents: (data.archivedEvents || []).flatMap(event => {
+        const balances = settlementRows(event, user, names);
+        return balances.length ? [{ id: event.id, title: event.title, currency: event.currency, settlements: balances }] : [];
+      }),
+      events: data.events.map(event => ({
+        ...marketSummary(event, names, user.admin, now, speakerKey),
+        myBets: event.bets.filter(bet => bet.userId === user.id).map(({ id, side, cents, at }) => ({
+          id, side, cents, at
+        })),
+        settlements: settlementRows(event, user, names)
+      }))
+    };
+  }
+
+  function betLimits(input) {
+    const { minBetCents, maxBetCents } = input;
+    const isLimit = amount => amount === null || (Number.isSafeInteger(amount) && amount > 0 && amount <= MAX_POOL);
+    if (!isLimit(minBetCents) || !isLimit(maxBetCents)) throw new Error('Enter positive bet limits with up to two decimal places.');
+    if (minBetCents !== null && maxBetCents !== null && minBetCents > maxBetCents) {
+      throw new Error('The minimum must be at or below the maximum.');
+    }
+    return { minBetCents, maxBetCents };
+  }
+
+  function betLimitsFromUnits(min, max) {
+    const toCents = value => String(value ?? '').trim() ? parseStake(value) ?? undefined : null;
+    return betLimits({ minBetCents: toCents(min), maxBetCents: toCents(max) });
+  }
+
+  function apply(data, person, action, input, now = Date.now()) {
+    const event = data.events.find(item => item.id === input.eventId);
+    if (action === 'bet') {
+      if (!event) throw new Error('This market is unavailable.');
+      const bet = { id: input.id, side: input.side, cents: input.cents, userId: person.id, at: new Date(now).toISOString() };
+      const previous = event.bets.find(item => item.id === bet.id) ||
+        event.removedBets?.find(item => item.id === bet.id);
+      if (previous) {
+        if (previous.userId === bet.userId && previous.side === bet.side && previous.cents === bet.cents) return null;
+        throw new Error('This bet reference has already been used.');
+      }
+      checkBet(event, bet, now);
+      return { event, bet };
+    }
+    if (action === 'removeBet') {
+      if (!event) throw new Error('This market is unavailable.');
+      const owned = bet => bet.id === input.id && bet.userId === person.id;
+      if (event.removedBets?.some(owned)) return null;
+      const bet = event.bets.find(owned);
+      if (!bet) throw new Error('You can only remove your own bets.');
+      if (status(event, now) !== 'open') throw new Error('Betting is closed for this market.');
+      return { event, bet: { ...bet, removedAt: new Date(now).toISOString() } };
+    }
+    if (action === 'settle') {
+      const balanceEvent = event || data.archivedEvents?.find(item => item.id === input.eventId);
+      const transfer = balanceEvent && settlements(balanceEvent).find(item => item.id === input.transferId);
+      if (!transfer || (!person.admin && transfer.to !== person.id)) {
+        throw new Error('Only the recipient or organizer can update this settlement.');
+      }
+      const previous = balanceEvent.ledger[transfer.id];
+      if (previous === 'paid') return null;
+      if (!['debt', 'paid'].includes(input.state)) throw new Error('Choose a valid settlement status.');
+      if (previous === input.state) return null;
+      return { event: balanceEvent, transfer, state: input.state };
+    }
+    if (action === 'create') {
+      throw new Error('Create markets from the Taoshi Events sheet.');
+    }
+    if (!person.admin) throw new Error('Only the organizer can manage markets.');
+    if (action === 'setBetLimits') {
+      if (!event) throw new Error('This market is unavailable.');
+      if (status(event, now) !== 'open') throw new Error('Betting is closed for this market.');
+      const limits = betLimits(input);
+      if (!event.invalidLimits && (event.minBetCents ?? null) === limits.minBetCents &&
+          (event.maxBetCents ?? null) === limits.maxBetCents) return null;
+      return { event, ...limits };
+    }
+    if (action === 'setBettorVisibility') {
+      if (!event) throw new Error('This market is unavailable.');
+      if (typeof input.showBettors !== 'boolean') throw new Error('Choose whether to show bettor names, stakes and shares.');
+      if ((event.showBettors !== false) === input.showBettors) return null;
+      return { event, showBettors: input.showBettors };
+    }
+    if (action === 'close') {
+      if (!event || status(event) !== 'open') throw new Error('This market is already closed.');
+      return { event, closedAt:new Date(now).toISOString() };
+    }
+    if (action === 'resolve') {
+      if (!event) throw new Error('This market is unavailable.');
+      if (event.outcome && event.outcome === input.outcome) return null;
+      if (status(event, now) !== 'closed') throw new Error('Resolve a market after betting closes.');
+      if (![...SIDES, 'VOID'].includes(input.outcome)) throw new Error('Choose a valid outcome or Void.');
+      return { event, outcome: input.outcome };
+    }
+    throw new Error('Unknown action.');
+  }
+
+  function previewResolution(data, person, input, now = Date.now()) {
+    const change = apply(data, person, 'resolve', input, now);
+    if (!change) throw new Error('This market is already resolved.');
+    const event = { ...change.event, outcome: change.outcome };
+    const names = new Map(data.users.map(user => [user.id, user.name]));
+    return { outcome: event.outcome, settlements: settlementRows(event, person, names) };
+  }
+
+
+  return {FEATURED_ID,SIDES,shares,total,status,bettorLists,recordBetChange,parseStake,betLimitsFromUnits,
+    apply,previewResolution,publicState,browse};
+})();
+  </script>
+  <script>
+(() => {
+  'use strict';
+
+  const siteApi = document.querySelector('meta[name="taoshi-api"]')?.content;
+  const pagesSite = Boolean(siteApi?.startsWith('https://'));
+  const cookieSite = Boolean(siteApi && !pagesSite);
+  const live = Boolean(siteApi || window.google?.script?.run);
+  const app = document.getElementById('app');
+  const modal = document.getElementById('modal');
+  const toast = document.getElementById('toast');
+  const sessionKey = pagesSite ? 'taoshi-pages-session' : 'taoshi-session';
+  const legacyInviteKey = 'taoshi-invite';
+  const guestUpdatesKey = 'taoshi-guest-updates';
+  const featuredMarketId = Market.FEATURED_ID;
+  const symbols = { Meetup: "✦", Technology: '✧', Sports: '◈', Business: '↗', Culture: '✦', Community: '◎', Other: '◌' };
+  const moneyFormatter = new Intl.NumberFormat('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const poolFormatter = new Intl.NumberFormat('en-CA', { maximumFractionDigits: 2 });
+  // Etc/GMT uses the reversed POSIX sign. PST stays at UTC-08:00 all year.
+  const pst = { timeZone: 'Etc/GMT+8', month: 'short', day: 'numeric' };
+  const shortDate = new Intl.DateTimeFormat('en-US', pst);
+  const fullDate = new Intl.DateTimeFormat('en-US', {
+    ...pst, year: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true
+  });
+  let snapshot;
+  let session = '';
+  let filter = 'all';
+  let query = '';
+  let toastTimer;
+  let waiting = 0;
+  let refreshId = 0;
+  let displayedStatuses = '';
+
+  const el = id => document.getElementById(id);
+  const html = value => String(value ?? '').replace(/[&<>"']/g, character =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
+  const practice = event => event.currency === 'PTS';
+  const amount = (units, event, compact = false) => {
+    const value = (compact || practice(event) ? poolFormatter : moneyFormatter).format(units / 100);
+    return practice(event) ? value + ' points' : event.currency + ' $' + value;
+  };
+  const categoryLabel = event => html(event.category) + (practice(event) ? ' · Practice' : '');
+  const marketSlugs = events=>new Map(events.map(event=>[event.id,event.id]));
+  const marketAliases = new Map();
+  let slugs = new Map();
+  const eventLink = event => '#market/' + slugs.get(event.id);
+  const eventFor = id => snapshot?.events.find(event => event.id === id);
+  const initials = name => name.split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase();
+  const date = (value, full = false) => (full ? fullDate : shortDate).format(new Date(value)) + ' PST';
+  const newId = () => window.crypto.randomUUID?.() || Array.from(window.crypto.getRandomValues(new Uint8Array(16)), val => val.toString(16).padStart(2, '0')).join('');
+
+  function storage(store, key, data) {
+    try {
+      if (data === undefined) return window[store].getItem(key);
+      if (data === '') window[store].removeItem(key);
+      else window[store].setItem(key, data);
+    } catch { return null; }
+  }
+
+  function remote(credential, action, input = {}) {
+    const guestKey = storage('localStorage', guestUpdatesKey);
+    if (guestKey) input = { ...input, guestKey };
+    if (siteApi) {
+      const payload = pagesSite
+        ? { channel: 'public', action: action === 'state' && !credential ? 'browse' : action, credential, input }
+        : { action, input, ...(action === 'signIn' ? { invite: credential } : {}) };
+      return fetch(siteApi, {
+        method: 'POST',
+        credentials: pagesSite ? 'omit' : 'same-origin',
+        headers: { 'Content-Type': pagesSite ? 'text/plain;charset=UTF-8' : 'application/json' },
+        body: JSON.stringify(payload)
+      }).then(async response => {
+        if (response.status >= 500) throw new Error('Couldn’t connect to the markets. Try again.');
+        const body = await response.json();
+        if (body.error) throw new Error(body.error);
+        return body.result;
+      });
+    }
+    return new Promise((resolve, reject) => {
+      google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).marketRequest(credential, action, input);
+    });
+  }
+
+  async function signIn(code, requestId = refreshId) {
+    const joined = await remote(code, 'signIn');
+    if (requestId !== refreshId) throw new Error('Your sign-in changed. Try again.');
+    if (!joined?.snapshot?.user || (!cookieSite && !joined.token)) throw new Error('Sign-in failed. Try your invite code again.');
+    snapshot = joined.snapshot;
+    if (!cookieSite) {
+      session = joined.token;
+      storage('localStorage', sessionKey, session);
+      storage('sessionStorage', sessionKey, session);
+      storage('sessionStorage', legacyInviteKey, '');
+    }
+    render();
+  }
+
+  function clearSession(message) {
+    for (const store of ['localStorage', 'sessionStorage']) {
+      if (session && storage(store, sessionKey) === session) storage(store, sessionKey, '');
+    }
+    storage('sessionStorage', legacyInviteKey, '');
+    session = '';
+    closeChat();
+    el('event-heading').replaceChildren();
+    snapshot = undefined;
+    refreshId++;
+    modal.close();
+    if (siteApi) {
+      app.innerHTML = '<p class="loading">Loading markets…</p>';
+      el('header-tools').replaceChildren();
+      if (message) announce(message);
+      return start();
+    }
+    renderSignin(message);
+  }
+
+  function sessionExpired(error) {
+    return errorText(error).startsWith('Your sign-in expired.');
+  }
+
+  async function api(action, input) {
+    if (live) {
+      const activeSession = session;
+      try {
+        const next = await remote(activeSession, action, input);
+        if (activeSession !== session) throw new Error('Your sign-in changed. Try again.');
+        return next;
+      }
+      catch (error) {
+        if (activeSession === session && sessionExpired(error)) await clearSession(errorText(error));
+        throw error;
+      }
+    }
+  }
+  function announce(message) {
+    clearTimeout(toastTimer);
+    toast.textContent = message;
+    toastTimer = setTimeout(() => { toast.textContent = ''; }, 3600);
+  }
+
+  function errorText(error) {
+    return String(error?.message || 'Something went wrong. Try again.').replace(/^(Exception|Error):\s+/, '');
+  }
+
+  function requestSubmit(form, work) {
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const error = form.querySelector('.form-error');
+      const button = form.querySelector('button[type=submit]');
+      if (button.disabled) return;
+      button.disabled = true;
+      error.textContent = '';
+      waiting++;
+      refreshId++;
+      try { await work(new FormData(form)); }
+      catch (failure) { error.textContent = errorText(failure); }
+      finally { button.disabled = false; waiting--; }
+    });
+  }
+
+  function renderSignin(message = '') {
+    el('main-nav').hidden = true;
+    el('header-tools').innerHTML = '<span class="mode"><i class="dot"></i>Private market</span>';
+    el('footer-mode').textContent = 'Google Sheets';
+    app.innerHTML = `<section class="panel signin"><h1>Join the club</h1>
+      <p class="muted">Enter the invite code from your organizer.</p>
+      ${signinForm(message)}</section>`;
+    requestSubmit(el('signin'), fields => signIn(String(fields.get('invite')).trim()));
+  }
+
+  function signinForm(message = '', id = 'signin') {
+    return `<form class="form" id="${id}"><label>Invite code<input name="invite" class="field" required type="password" autocomplete="off" maxlength="35" autofocus></label>
+      <p class="form-error" role="alert">${html(message)}</p><button class="button primary" type="submit">Sign in</button></form>`;
+  }
+
+  function openSignIn(message = '', chatId = '') {
+    showModal(message ? 'Invite link failed' : 'Sign in',
+      `<p class="dialog-text muted">${html(message || 'Enter your private invite code.')}</p>${signinForm('', 'dialog-signin')}`);
+    requestSubmit(el('dialog-signin'), async fields => {
+      await signIn(String(fields.get('invite')).trim());
+      modal.close();
+      if (chatId && activeChat?.id === chatId) el('chat-form')?.elements.text.focus();
+      announce('Signed in as ' + snapshot.user.name);
+    });
+  }
+
+  function promptToJoin(event, side, stake) {
+    showModal('Sign in to place a bet', `<p class="muted dialog-text">Enter your invite code to bet ${choice(event,side)} on <strong>${html(event.title)}</strong>.</p>${signinForm('', 'bet-signin')}`);
+    requestSubmit(el('bet-signin'), async fields => {
+      await signIn(String(fields.get('invite')).trim());
+      modal.close();
+      const latest = eventFor(event.id);
+      if (latest && Market.status(latest) === 'open') openBet(latest, side, stake);
+      else announce('This market is closed for betting.');
+    });
+  }
+
+  function icon(event) {
+    return `<span class="category-icon ${html(event.category.toLowerCase())}" aria-hidden="true">${symbols[event.category] || '◌'}</span>`;
+  }
+
+  function badge(event) {
+    const state = Market.status(event);
+    const label = { open: '<i class="dot"></i> Open', closed: 'Closed', resolved: 'Resolved' }[state];
+    return `<span class="badge ${state}">${label}</span>`;
+  }
+
+  const colors = ['#a4f1bb','#88c3ff','#ffc079'];
+  const percentText = number => Number(number.toFixed(1)) + '%';
+  const choice = (event, side) => html(event.choices[side]);
+  const pool = event => Market.total(event.pools);
+  const share = (event, side) => percentText(Market.shares(event.pools)[side]);
+  const closingLabel = event => event.closedAt ? 'Closed ' + date(event.closedAt,true) : 'Closes manually before the meetup';
+  const outcomeLabel = (event,result) => result === 'VOID' ? 'Voided' : choice(event,result) + ' won';
+  function trades(event) {
+    return '<div class="trade">' + Market.SIDES.map(side => `
+      <button type="button" class="button pill-${side.toLowerCase()}" data-bet="${html(event.id)}" data-side="${side}">
+        <span>${choice(event,side)}</span><strong>${share(event,side)}</strong>
+      </button>`).join('') + '</div>';
+  }
+
+  function chart(event, extra = '') {
+    const legend = Market.SIDES.map(side=>`<span class="pill-${side.toLowerCase()}">${choice(event,side)} <b>${share(event,side)}</b></span>`).join('');
+    return `<div class="chart ${extra}">
+      <div class="chart-readout">${legend}</div>
+      <canvas tabindex="0" data-chart="${html(event.id)}" role="img" aria-label="Pool share by trade. Use arrow keys to inspect history."></canvas>
+      <div class="chart-dates"><span>Opening</span><span>${event.closedAt ? 'Close' : 'Now'}</span></div>
+      <div class="chart-note">${pool(event) ? 'Pool share by trade · Hover for times in PST' : 'Equal starting split · No active bets'}</div>
+    </div>`;
+  }
+
+  function drawChart(canvas) {
+    const event = eventFor(canvas.dataset.chart);
+    const points = event.history;
+    const box = canvas.getBoundingClientRect();
+    if (!box.width) return;
+    const scale = window.devicePixelRatio || 1;
+    canvas.width = Math.round(box.width * scale);
+    canvas.height = Math.round(box.height * scale);
+    const ctx = canvas.getContext('2d');
+    ctx.scale(scale, scale);
+    const w=box.width-48, h=box.height-28;
+    const x = i => 7 + i*w/points.length;
+    const y = value => 14 + h*(1-value/100);
+    const readout=canvas.previousElementSibling.querySelectorAll('b');
+    const note=canvas.parentElement.querySelector('.chart-note');
+    const idle=pool(event) ? 'Pool share by trade · Hover for times in PST' : 'Equal starting split · No active bets';
+    let index=points.length;
+    function paint(selected) {
+      index=Math.max(0,Math.min(points.length,selected));
+      const current=points[Math.min(index,points.length-1)];
+      ctx.clearRect(0,0,box.width,box.height);
+      ctx.font='11px "DM Sans", sans-serif';
+      ctx.textBaseline='middle';
+      ctx.setLineDash([3,5]);
+      ctx.lineWidth=1;
+      ctx.strokeStyle='#48615b';
+      ctx.fillStyle='#acc2be';
+      for (const tick of [0,25,50,75,100]) {
+        ctx.beginPath();
+        ctx.moveTo(7,y(tick));
+        ctx.lineTo(w+7,y(tick));
+        ctx.stroke();
+        ctx.fillText(tick+'%',w+15,y(tick));
+      }
+      ctx.setLineDash([]);
+      if(index < points.length) {
+        ctx.beginPath();
+        ctx.moveTo(x(index),8);
+        ctx.lineTo(x(index),h+20);
+        ctx.stroke();
+      }
+      // Equal-valued traces share a centerline. Separate only ties by a few pixels.
+      function traceY(point,side) {
+        const tied=Market.SIDES.filter(s=>point.values[s]===point.values[side]);
+        return y(point.values[side]) + (tied.indexOf(side)-(tied.length-1)/2)*5;
+      }
+      Market.SIDES.forEach((side,k)=>{
+        readout[k].textContent=percentText(current.values[side]);
+        ctx.beginPath();
+        ctx.strokeStyle=ctx.fillStyle=colors[k];
+        ctx.lineJoin='round';
+        ctx.lineWidth=2.5;
+        points.forEach((point,i)=>{
+          const v=traceY(point,side);
+          if (!i) ctx.moveTo(x(i),v);
+          else ctx.lineTo(x(i),v);
+        });
+        ctx.lineTo(x(points.length),traceY(points.at(-1),side));
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(x(index),traceY(current,side),3.1,0,2*Math.PI);
+        ctx.fill();
+      });
+      note.textContent=index===points.length ? idle : (index ? 'Trade '+index : 'Opening')+' · '+date(current.at,true);
+    }
+    canvas.onpointermove=e=>paint(Math.round((e.offsetX-7)*points.length/w));
+    canvas.onpointerleave=canvas.onblur=()=>paint(points.length);
+    canvas.onkeydown=e=>{
+      if (['ArrowLeft','ArrowRight'].includes(e.key)) {
+        e.preventDefault();
+        paint(index+(e.key==='ArrowLeft'?-1:1));
+      }
+    };
+    paint(points.length);
+  }
+  const redraw = () => app.querySelectorAll('canvas').forEach(drawChart);
+  function homeCategory(event, withIcon = false) {
+    const community = event.category.toLowerCase() === 'community';
+    const label = community ? (practice(event) ? 'Practice' : '') : categoryLabel(event);
+    if (!label) return '';
+    if (!withIcon) return `<span>${label}</span>`;
+    return `${community ? '' : icon(event)}<span class="category">${label}</span>`;
+  }
+
+  const chatIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M8 19H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-6l-5 3z"/><path d="M7 9h10M7 13h7"/></svg>';
+  const chatReadKey = id => 'taoshi-chat-read:' + (snapshot.user?.id || 'guest') + ':' + id;
+  const chatTime = new Intl.DateTimeFormat('en-US', { timeZone: pst.timeZone, hour: 'numeric', minute: '2-digit' });
+
+  function chatButton(event, preview = false) {
+    const { count, latest } = snapshot.chats?.[event.id] || { count: 0, latest: [] };
+    const unread = Math.max(0, count - Number(storage('localStorage', chatReadKey(event.id)) || 0));
+    const badge = unread ? `<span class="chat-new"><i class="dot"></i>${unread} new</span>` : '';
+    const label = 'Trading floor for ' + event.title + ' — ' + count + (count === 1 ? ' message' : ' messages') +
+      (unread ? ', ' + unread + ' unread' : '');
+    const attrs = `type="button" data-chat="${html(event.id)}" aria-label="${html(label)}" aria-controls="market-chat" aria-expanded="${activeChat?.id === event.id}"`;
+    if (!preview) return `<button ${attrs} class="chat-link">${chatIcon}${count}${badge}</button>`;
+    const lines = latest.map(message => `<span class="chat-preview-line">
+      <strong>${html(message.name)}</strong><span dir="auto">${html(message.text)}</span>
+      <time title="${date(message.at, true)}">${chatTime.format(new Date(message.at))} PST</time></span>`).join('');
+    return `<button ${attrs} class="chat-preview">
+      <span class="chat-heading">${chatIcon}Trading floor <span class="count">${count}</span>${badge}
+        <svg class="chat-chevron" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6" stroke="currentColor" fill="none" stroke-width="2"/></svg></span>
+      ${lines || '<span class="chat-prompt">View activity or start the conversation</span>'}</button>`;
+  }
+
+  function refreshChatButtons() {
+    document.querySelectorAll('[data-chat]').forEach(button => {
+      const event = eventFor(button.dataset.chat);
+      if (!event) return;
+      const next = document.createElement('template');
+      next.innerHTML = chatButton(event, button.classList.contains('chat-preview'));
+      const updated = next.content.firstElementChild;
+      button.setAttribute('aria-label', updated.getAttribute('aria-label'));
+      button.setAttribute('aria-expanded', updated.getAttribute('aria-expanded'));
+      button.replaceChildren(...updated.childNodes);
+    });
+  }
+
+  const floorTime = new Intl.DateTimeFormat('en-GB', {
+    timeZone: pst.timeZone, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+  });
+  const floorDay = new Intl.DateTimeFormat('en-US', { ...pst, year: 'numeric' });
+  const tapeAmount = (cents, event) => event.currency === 'HKD'
+    ? 'HK$' + moneyFormatter.format(cents / 100) : amount(cents, event);
+  const tapeTime = at => `<time datetime="${html(at)}" title="${date(at, true)}">${floorTime.format(new Date(at))}</time>`;
+
+  function floorTicker(event) {
+
+    const quotes = Market.SIDES.map(side=>`<div class="floor-quote pill-${side.toLowerCase()}">${choice(event,side)} <strong>${share(event,side)}</strong></div>`).join('');
+    const status = Market.status(event);
+    const result = event.outcome === 'VOID' ? 'Voided' : event.outcome ? event.choices[event.outcome] + ' won' :
+      status === 'closed' ? 'Closed' : '';
+    return `<div class="floor-quotes" aria-label="Share of the pool">${quotes}</div>
+      <div class="floor-stats"><span>${tapeAmount(pool(event), event)} pool</span>
+      <span>${event.bettorCount} ${event.bettorCount === 1 ? 'bettor' : 'bettors'}</span>
+      ${result ? `<strong>${html(result)}</strong>` : ''}</div>`;
+  }
+
+  function speakerBadges(event) {
+    if (!event.bettors || event.showBettors === false) return () => '';
+    const { lists, byStake } = Market.bettorLists(event);
+    const positions = new Map();
+    const basis = 'Share of active stakes';
+    for (const { side, entries } of lists) {
+      for (const entry of entries) {
+        if (!entry.speaker) continue;
+        const badge = `<span class="floor-position pill-${side.toLowerCase()}" title="${basis}">${choice(event,side)} · ${entry.percent}%</span>`;
+        positions.set(entry.speaker, (positions.get(entry.speaker) || '') + badge);
+      }
+    }
+    return speaker => speaker ? positions.get(speaker) || '<span class="floor-position">No position</span>' : '';
+  }
+
+  function chatRow(message, badges) {
+    return `<li class="chat-message"><div><strong>${html(message.name)}</strong>${badges(message.speaker)}
+      ${tapeTime(message.at)}</div><p dir="auto">${html(message.text)}</p></li>`;
+  }
+
+  function activityRow(event, entry, fresh) {
+
+    const removed = entry.action === 'Removed';
+    return `<li class="trade-row pill-${entry.side.toLowerCase()}${fresh ? ' floor-fresh' : ''}">
+      ${tapeTime(entry.at)}<b>${removed ? 'REMOVE' : 'BUY'} ${choice(event,entry.side)}</b>
+      <span class="trade-name">${html(entry.name)}</span><strong>${removed ? '−' : '+'}${tapeAmount(entry.cents,event)}</strong></li>`;
+  }
+  function floorTrades(event, after) {
+    return [...event.log].reverse().map(entry=>({at:entry.at,markup:activityRow(event,entry,after!==null && entry.at>after)}));
+  }
+  let tradeAudio;
+  function tradeChime() {
+    if (tradeAudio?.state !== 'running' || document.hidden) return;
+    const tone = tradeAudio.createOscillator(), gain = tradeAudio.createGain();
+    tone.frequency.value = 880;
+    const now = tradeAudio.currentTime;
+    gain.gain.setValueAtTime(.035, now);
+    gain.gain.exponentialRampToValueAtTime(.0001, now + .18);
+    tone.connect(gain).connect(tradeAudio.destination);
+    tone.start();
+    tone.stop(now + .2);
+  }
+
+  const chatPanel = el('market-chat');
+  const expandedKey = 'taoshi-chat-expanded';
+  const widthKey = 'taoshi-chat-width';
+  let activeChat;
+  let expandOnDetail = storage('localStorage', expandedKey) === 'yes';
+
+  function sizeChat(preferred = Number(storage('localStorage', widthKey))) {
+    const edge = el('chat-divider');
+    if (!edge) return;
+    const limit = Math.max(300, Math.min(560, window.innerWidth - 700));
+    const width = Math.round(Math.max(300, Math.min(limit, preferred || window.innerWidth * .3)));
+    document.body.style.setProperty('--chat-width', width + 'px');
+    edge.setAttribute('aria-valuemax', limit);
+    edge.setAttribute('aria-valuenow', width);
+    edge.setAttribute('aria-valuetext', width + ' pixels');
+    if (activeChat?.current()) activeChat.resize();
+    redraw();
+  }
+
+  function bindChatDivider() {
+    const edge = el('chat-divider');
+    const save = () => storage('localStorage', widthKey, edge.getAttribute('aria-valuenow'));
+    edge.addEventListener('pointerdown', e => {
+      if (e.button !== 0) return;
+      edge.setPointerCapture(e.pointerId);
+    });
+    edge.addEventListener('pointermove', e => {
+      if (edge.hasPointerCapture(e.pointerId)) sizeChat(window.innerWidth - e.clientX);
+    });
+    edge.addEventListener('lostpointercapture', save);
+    edge.addEventListener('keydown', e => {
+      const width = Number(edge.getAttribute('aria-valuenow'));
+      const next = { ArrowLeft: width + 20, ArrowRight: width - 20, Home: 300, End: 560 }[e.key];
+      if (!next) return;
+      e.preventDefault();
+      sizeChat(next);
+      save();
+    });
+    edge.addEventListener('dblclick', () => {
+      storage('localStorage', widthKey, '');
+      sizeChat();
+    });
+    sizeChat();
+  }
+
+  function closeChat(remember = false) {
+    if (!activeChat) return;
+    const id = activeChat.id;
+    activeChat = undefined;
+    chatPanel.hidden = true;
+    chatPanel.replaceChildren();
+    if (remember) {
+      expandOnDetail = false;
+      storage('localStorage', expandedKey, '');
+    }
+    refreshChatButtons();
+    redraw();
+    if (remember) {
+      const trigger = [...document.querySelectorAll('[data-chat]')].find(button => button.dataset.chat === id);
+      trigger?.focus({ preventScroll: true });
+    }
+  }
+
+  function toggleChat(event) {
+    if (!event || waiting) return;
+    if (activeChat?.id === event.id) return closeChat(true);
+    expandOnDetail = true;
+    storage('localStorage', expandedKey, 'yes');
+    if (window.innerWidth < 1024 && window.location.hash !== eventLink(event)) {
+      window.location.hash = eventLink(event);
+      return;
+    }
+    openChat(event);
+    el('chat-close').focus({ preventScroll: true });
+    if (window.innerWidth < 1024) chatPanel.scrollIntoView({ block: 'nearest' });
+  }
+
+  function openChat(event) {
+    if (!event) return;
+    const id = event.id;
+    snapshot.chats ||= {};
+    const preview = snapshot.chats[id] || { count: 0, latest: [] };
+    const compose = snapshot.user ? `<form id="chat-form">
+      <div class="chat-compose"><textarea name="text" class="field" aria-label="Public message" placeholder="Write a public message…" maxlength="400" rows="1" required></textarea>
+      <button type="submit" class="button primary">Send</button></div></form>` :
+      '<button type="button" class="button primary" id="chat-signin">Sign in to post</button>';
+    chatPanel.innerHTML = `<div id="chat-divider" role="separator" aria-orientation="vertical" tabindex="0"
+        aria-label="Resize chat" aria-valuemin="300" title="Drag or use arrow keys to resize. Double-click to reset."></div>
+      <div class="chat-top"><h2 id="chat-title"><i class="dot" id="floor-status" aria-hidden="true"></i>Trading floor</h2>
+        <button type="button" class="close" id="trade-audio" aria-label="Trade sounds" aria-pressed="false" title="Trade sounds" ${window.AudioContext ? '' : 'hidden'}>
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="muted-sound" d="m16 10 5 5m0-5-5 5"/><path class="active-sound" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+        <button type="button" class="close" id="chat-close" aria-label="Close chat">×</button></div>
+      <p class="chat-event">${html(event.title)}</p>
+      <div id="floor-ticker">${floorTicker(event)}</div>
+      <div class="chat-filters" role="group" aria-label="Trading floor filter">
+        <button type="button" class="filter" aria-pressed="true" data-feed="all">All</button>
+        <button type="button" class="filter" aria-pressed="false" data-feed="chat">Chat</button>
+        <button type="button" class="filter" aria-pressed="false" data-feed="trades">Trades</button>
+      </div>
+      <div id="chat-thread" tabindex="0" aria-label="Public messages">
+        <button type="button" class="button" id="chat-older" hidden>Load earlier messages</button>
+        <ol id="chat-list" aria-live="polite"></ol>
+        <p class="chat-empty muted" id="chat-empty">No messages yet. Start the conversation.</p>
+      </div>
+      <div class="chat-footer"><p id="chat-error" class="form-error" role="alert"></p>
+        <button type="button" class="button" id="chat-retry" hidden>Retry</button>${compose}</div>`;
+    chatPanel.hidden = false;
+    el('chat-close').addEventListener('click', () => { if (!waiting) closeChat(true); });
+    bindChatDivider();
+    const thread = el('chat-thread'), list = el('chat-list'), older = el('chat-older');
+    const error = el('chat-error'), retry = el('chat-retry'), form = el('chat-form');
+    const current = () => thread.isConnected && Boolean(snapshot);
+    const atBottom = () => thread.scrollHeight - thread.scrollTop - thread.clientHeight < 30;
+    let messages = preview.latest, start = preview.count - messages.length, mode = 'all';
+    const sound = el('trade-audio');
+    sound.addEventListener('click', async () => {
+      const enable = sound.getAttribute('aria-pressed') !== 'true';
+      if (enable) {
+        try {
+          tradeAudio ||= new window.AudioContext();
+          await tradeAudio.resume();
+        } catch {
+          announce('This browser could not enable trade sounds.');
+          return;
+        }
+      }
+      sound.setAttribute('aria-pressed', String(enable));
+    });
+    function connection(ok) {
+      if (!current()) return;
+      const dot = el('floor-status');
+      dot.classList.toggle('offline', !ok);
+      dot.title = !live ? 'Demo' : ok ? 'Connected · updates about every 20 seconds' : 'Update delayed';
+    }
+    let loading = false, sending = false, sequence = 0;
+    const markRead = () => {
+      if (mode === 'trades' || !current() || document.hidden || modal.open || !atBottom()) return;
+      const bounds = thread.getBoundingClientRect();
+      if (bounds.bottom <= 0 || bounds.bottom > window.innerHeight + 1) return;
+      const count = start + messages.length;
+      const key = chatReadKey(id);
+      if (Number(storage('localStorage', key) || 0) === count) return;
+      storage('localStorage', key, String(count));
+      refreshChatButtons();
+    };
+    function showThread(scroll = 'bottom', after = null) {
+      const oldHeight = thread.scrollHeight, top = thread.scrollTop;
+      const rows = mode === 'chat' ? [] : floorTrades(event, after);
+      if (mode !== 'trades') {
+        const badges = speakerBadges(event);
+        for (const message of messages) rows.push({ at: message.at, markup: chatRow(message, badges) });
+      }
+      rows.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+      let day = '';
+      list.innerHTML = rows.map(row => {
+        const next = floorDay.format(new Date(row.at));
+        const header = day === next ? '' : `<li class="floor-day">${next} · PST</li>`;
+        day = next;
+        return header + row.markup;
+      }).join('');
+      const empty = el('chat-empty');
+      empty.hidden = rows.length > 0;
+      empty.textContent = mode === 'trades' ? 'No trades yet.' : 'No messages yet. Start the conversation.';
+      older.hidden = !start || mode === 'trades';
+      if (scroll === 'bottom') thread.scrollTop = thread.scrollHeight;
+      else thread.scrollTop = scroll === 'earlier' ? top + thread.scrollHeight - oldHeight : top;
+      markRead();
+    }
+
+    function applyPage(page, sent = false, after = null) {
+      const pinned = sent || atBottom();
+      const overlap = start + messages.length - page.start;
+      if (page.start < start || overlap < 0 || overlap > page.messages.length) {
+        messages = page.messages;
+        start = page.start;
+      } else {
+        messages = messages.slice(0, page.start - start).concat(page.messages);
+      }
+      snapshot.chats[id] = { count: page.count, latest: messages.slice(-3) };
+      showThread(pinned ? 'bottom' : 'stay', after);
+      refreshChatButtons();
+    }
+
+    function sync(nextEvent) {
+      if (!nextEvent) return closeChat();
+      const after = event.log?.[0]?.at || '';
+      const changed = JSON.stringify(event.log) !== JSON.stringify(nextEvent.log) ||
+        JSON.stringify(event.bettors) !== JSON.stringify(nextEvent.bettors);
+      event = nextEvent;
+      const ticker = el('floor-ticker');
+      ticker.innerHTML = floorTicker(event);
+      if (event.log?.some(row => row.at > after && row.action === 'Added') && sound.getAttribute('aria-pressed') === 'true') tradeChime();
+      if (event.log?.[0]?.at > after) ticker.querySelector('.floor-quotes').classList.add('floor-fresh');
+      const latest = snapshot.chats?.[id];
+      const count = start + messages.length;
+      if (latest && (latest.count < count || latest.count > count + 3)) {
+        if (changed) showThread(atBottom() ? 'bottom' : 'stay', after);
+        load();
+      } else if (latest && latest.count !== count) applyPage({ ...latest, start: latest.count - latest.latest.length, messages: latest.latest }, false, after);
+      else if (changed) showThread(atBottom() ? 'bottom' : 'stay', after);
+    }
+
+    function updateComposer() {
+      if (!form) return;
+      const field = form.elements.text;
+      field.readOnly = sending;
+      const button = form.querySelector('button');
+      button.disabled = sending || !field.value.trim();
+      button.textContent = sending ? 'Sending…' : 'Send';
+    }
+    async function load(earlier = false) {
+      if (!current() || sending || loading || document.hidden) return;
+      const token = ++sequence;
+      loading = true;
+      retry.hidden = true;
+      older.disabled = true;
+      try {
+        const page = await api('chatHistory', earlier ? { eventId: id, before: start } : { eventId: id });
+        if (!current() || sequence !== token) return;
+        if (earlier) {
+          messages = page.messages.concat(messages);
+          start = page.start;
+          showThread('earlier');
+        } else applyPage(page);
+        connection(true);
+        if (error.dataset.read) error.textContent = '';
+      } catch (failure) {
+        if (!current() || sequence !== token) return;
+        connection(false);
+        error.dataset.read = 'true';
+        error.textContent = errorText(failure);
+        retry.hidden = false;
+      } finally {
+        loading = false;
+        older.disabled = false;
+      }
+    }
+    const filters = chatPanel.querySelectorAll('[data-feed]');
+    for (const button of filters) {
+      button.addEventListener('click', () => {
+        mode = button.dataset.feed;
+        for (const item of filters) item.setAttribute('aria-pressed', String(item === button));
+        (form || el('chat-signin')).hidden = mode === 'trades';
+        showThread();
+      });
+    }
+    let followLatest = true;
+    thread.addEventListener('scroll', () => {
+      followLatest = atBottom();
+      markRead();
+    });
+    const resize = () => {
+      if (followLatest) thread.scrollTop = thread.scrollHeight;
+    };
+    older.addEventListener('click', () => load(true));
+    retry.addEventListener('click', () => load());
+    if (form) {
+      form.elements.text.addEventListener('input', updateComposer);
+      form.addEventListener('submit', async e => {
+        e.preventDefault();
+        if (sending || waiting || !form.elements.text.value.trim()) return;
+        sequence++;
+        sending = true;
+        waiting++;
+        refreshId++;
+        updateComposer();
+        error.textContent = '';
+        delete error.dataset.read;
+        try {
+          const page = await api('postChat', { eventId: id, text: form.elements.text.value });
+          if (!current()) return;
+          form.reset();
+          applyPage(page, true);
+        } catch (failure) {
+          error.textContent = errorText(failure);
+        } finally {
+          sending = false;
+          waiting--;
+          if (current()) updateComposer();
+        }
+      });
+    } else el('chat-signin').addEventListener('click', () => openSignIn('', id));
+    connection(true);
+    showThread();
+    updateComposer();
+    activeChat = { id, userId: snapshot.user?.id, current, sync, resize, connection, markRead };
+    refreshChatButtons();
+    load();
+  }
+
+  function marketCard(event) {
+    const open = Market.status(event) === 'open';
+    const labels = homeCategory(event, true) + (open ? '' : badge(event));
+    return `<article class="card">${labels ? `<div class="card-top">${labels}</div>` : ''}
+      <h3><a href="${eventLink(event)}">${html(event.title)}</a></h3>
+      <div class="card-meta"><span>${amount(pool(event), event, true)} pool</span><span>${closingLabel(event)}</span>${chatButton(event)}</div>
+      ${open ? trades(event) : `<a class="button card-link" href="${eventLink(event)}">${event.outcome ? outcomeLabel(event,event.outcome) + (snapshot.user ? ' · View settlement' : ' · View market') : 'View market'}</a>`}</article>`;
+  }
+
+  function featuredEvent() {
+    const openEvents = snapshot.events.filter(event => Market.status(event) === 'open');
+    return openEvents.find(event => event.id === featuredMarketId) || openEvents[0];
+  }
+
+  function renderCards() {
+    const grid = el('market-grid');
+    if (!grid) return;
+    const featured = featuredEvent();
+    const search = query.trim().toLowerCase();
+    const counts = { all: 0, open: 0, resolved: 0 };
+    const now = Date.now();
+    const filtered = snapshot.events.filter(event => {
+      if (search && !(event.title + ' ' + event.category).toLowerCase().includes(search)) return false;
+      const status = Market.status(event, now);
+      counts.all++;
+      if (status in counts) counts[status]++;
+      return filter === 'all' || status === filter;
+    });
+    for (const [key, count] of Object.entries(counts)) el('count-' + key).textContent = count;
+    const showFeature = featured && filter === 'all' && !search;
+    el('featured').hidden = !showFeature;
+    const events = showFeature ? filtered.filter(event => event !== featured) : filtered;
+    grid.innerHTML = events.length ? events.map(marketCard).join('') : showFeature ? '' :
+      `<p class="empty">${snapshot.events.length ? 'No markets match these filters.' : 'No markets yet.'}</p>`;
+    if (showFeature) redraw();
+  }
+
+  function renderMarkets() {
+    const featured = featuredEvent();
+    app.innerHTML = `<div class="intro"><h1>Open markets</h1></div>
+      <div id="featured">${featured ? `<section class="hero" aria-label="Featured market"><div class="hero-copy">
+        <h2><a href="${eventLink(featured)}">${html(featured.title)}</a></h2>
+        <div class="hero-meta">${homeCategory(featured)}<span>${closingLabel(featured)}</span><span>${amount(pool(featured), featured, true)} pool</span>${chatButton(featured)}</div>
+        ${trades(featured)}</div>${chart(featured)}</section>` : ''}</div>
+      <section class="market-section" aria-labelledby="market-heading"><h2 class="section-title" id="market-heading">All markets</h2>
+        <div class="market-controls"><div class="filters" role="group" aria-label="Filter by market status">
+          ${[['all', 'All'], ['open', 'Open'], ['resolved', 'Resolved']].map(([value, label]) => `<button class="filter" type="button" data-filter="${value}" aria-pressed="${value === filter}">${label} <span class="count" id="count-${value}"></span></button>`).join('')}</div>
+          <label class="search"><span class="search-icon" aria-hidden="true"></span><input type="search" id="search" aria-label="Search markets" placeholder="Search markets" value="${html(query)}"></label></div>
+        <div class="grid" id="market-grid"></div></section>`;
+    renderCards();
+    el('search').addEventListener('input', event => { query = event.target.value; renderCards(); });
+  }
+
+  function betActions(event, bet, includeMarket) {
+    const remove = Market.status(event) === 'open' ? `<button type="button" class="button quiet" data-remove-bet="${html(bet.id)}" data-event="${html(event.id)}">Remove bet</button>` : '';
+    if (!includeMarket || !live) return remove;
+    return `<div class="bet-actions">${remove}
+      <form class="activity-updates" data-update-event="${html(event.id)}" aria-label="Email updates for ${html(event.title)}">
+        ${updateFields(event, true)}
+      </form></div>`;
+  }
+
+  function betList(items, includeMarket = false) {
+    if (!items.length) return '<p class="muted">No bets yet.</p>';
+    return `<ul class="list">${items.map(({ event, bet }) => `<li><div class="list-title">
+      ${includeMarket ? `<a href="${eventLink(event)}"><strong>${html(event.title)}</strong></a>` :
+        `<strong class="pill-${bet.side.toLowerCase()}">${choice(event,bet.side)}</strong>`}
+      <strong>${amount(bet.cents, event)}</strong></div>
+      <div class="meta">${includeMarket ? (choice(event,bet.side)+' · ') : ''}${date(bet.at, true)}</div>
+      ${betActions(event, bet, includeMarket)}
+      </li>`).join('')}</ul>`;
+  }
+
+  function balanceList(items, showMarket = false) {
+    return `<ul class="list">${items.map(({ event, row }) => {
+      const canManage = (snapshot.user.admin || snapshot.user.id === row.to) && row.state !== 'paid';
+      const market = eventFor(event.id) ? `<a href="${eventLink(event)}">${html(event.title)}</a>` : html(event.title);
+      return `<li><div class="list-title"><strong>${html(row.fromName)} owes ${html(row.toName)}</strong>
+        <strong class="balance-amount">${amount(row.cents, event)}</strong></div>
+        ${showMarket ? `<div class="meta">${market}</div>` : ''}
+        <div class="meta">${({ debt: 'Debt recorded', paid: 'Paid' })[row.state] || 'Outstanding'}</div>
+        ${canManage ? `<button class="button" type="button" data-settlement="${html(row.id)}" data-event="${html(event.id)}">Settle balance</button>` : ''}</li>`;
+    }).join('')}</ul>`;
+  }
+
+  function settlementList(event) {
+    if (event.outcome === 'VOID') return '<p class="muted">The organizer voided this market. No balances are owed.</p>';
+    if (!event.pools[event.outcome] || event.pools[event.outcome]===pool(event)) return '<p class="muted">Balances require stakes on the winner and another choice.</p>';
+    if (!event.settlements.length) return '<p class="muted">You have no balances on this market.</p>';
+    return balanceList(event.settlements.map(row => ({ event, row })));
+  }
+
+  function renderBalances() {
+    const items = [...snapshot.events, ...(snapshot.archivedBalanceEvents || [])]
+      .flatMap(event => event.settlements.map(row => ({ event, row })))
+      .sort((a, b) => Number(a.row.state === 'paid') - Number(b.row.state === 'paid'));
+    const description = snapshot.user.admin ? 'Balances across resolved markets.' : 'See what you owe and who owes you.';
+    app.innerHTML = `<div class="intro"><div><h1>Balance ledger</h1><p>${description}</p></div></div>
+      <section class="panel" aria-label="Settlement balances">${items.length ? balanceList(items, true) :
+        '<p class="muted">No settlement balances yet.</p>'}</section>`;
+  }
+
+  function bettorPanel(event, organizer) {
+    if (!organizer && !event.bettors) return '';
+    const visible = event.showBettors === true;
+    const { lists, byStake } = Market.bettorLists(event);
+
+    const basis = 'Percentages show each bettor’s share of the total pool.';
+    const columns = lists.map(({ side, percent, entries }) => {
+      const label = choice(event,side);
+      const color = 'pill-'+side.toLowerCase();
+      return `<section class="bettor-column" aria-label="${label} bettors">
+        <h3 class="${color}"><span>${label}</span><span>${percent}%</span></h3>
+        ${entries.length ? `<ol>${entries.map(row => `<li>
+          <span class="bettor-name">${html(row.name)}</span>
+          <strong class="${color}">${row.percent}%</strong>
+          <span class="bettor-stake">${amount(row.cents, event)}</span>
+        </li>`).join('')}</ol>` : `<p class="muted">No bets yet.</p>`}
+      </section>`;
+    }).join('');
+    return `<section class="panel bettors" aria-labelledby="bettors-heading">
+      <h2 id="bettors-heading">Bettors</h2>
+      <p class="muted bettor-basis">${basis}</p>
+      <div class="bettor-columns">${columns}</div>
+      ${organizer ? `<div class="bettor-visibility">
+        <p class="muted">${visible ? 'Visitors can see names, sides, stakes and shares.' : 'The public list is hidden.'}</p>
+        <button type="button" class="button" aria-pressed="${visible}" data-bettor-visibility="${html(event.id)}">Show bettor names, sides, stakes and shares to visitors</button>
+      </div>` : ''}
+    </section>`;
+  }
+
+  function updateFields(event, compact = false) {
+    const subscribed = snapshot.subscriptions?.includes(event.id);
+    const addresses = snapshot.subscriptionEmails?.[event.id] || [];
+    const status = `<div class="subscription-status ${subscribed ? 'subscribed' : ''}" role="status">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <circle cx="10" cy="10" r="8.5"/>
+            <path d="${subscribed ? 'm6 10 2.7 2.7 5.3-5.3' : 'M7 7l6 6M13 7l-6 6'}" stroke-linejoin="round" stroke-linecap="round"/>
+          </svg><span>${subscribed ? 'Subscribed' : 'Not subscribed'}</span>
+          ${subscribed && addresses.length ? `<span class="subscription-email">${html(addresses.join(', '))}</span>` : ''}
+        </div>`;
+    const input = `<input class="field" type="email" name="email" placeholder="you@example.com"
+      aria-label="Email address" value="${html(snapshot.user ? snapshot.savedEmail : '')}"
+      maxlength="254" autocomplete="email" inputmode="email" required>`;
+    return `${!compact || subscribed ? status : ''}
+        ${subscribed ? '' : compact ? input : `<label>Email address${input}</label>`}
+        <p class="form-error" role="alert"></p>
+        <button type="submit" class="button ${subscribed ? 'quiet' : 'primary'}">${subscribed ? 'Unsubscribe' : 'Subscribe'}</button>`;
+  }
+
+  function updatesPanel(event) {
+    return `<section class="panel updates" aria-labelledby="updates-heading">
+      <h2 id="updates-heading">Email updates</h2>
+      <form id="event-updates" class="form">${updateFields(event)}</form>
+    </section>`;
+  }
+
+  function editingEmail(input) {
+    return input && (document.activeElement === input || input.value !== input.defaultValue);
+  }
+
+  function syncActivityUpdates(event) {
+    // Multiple bets share one subscription. Preserve drafts for other markets.
+    app.querySelectorAll('.activity-updates').forEach(form => {
+      const input = form.elements.email;
+      if (form.dataset.updateEvent === event.id) {
+        form.innerHTML = updateFields(event, true);
+      } else if (input && !editingEmail(input)) {
+        input.value = input.defaultValue = snapshot.savedEmail || '';
+      }
+    });
+  }
+
+  function bindUpdates(event, form = el('event-updates')) {
+    requestSubmit(form, async fields => {
+      if (waiting > 1) throw new Error('Please wait for the previous change to finish.');
+      const subscribe = fields.has('email');
+      const email = subscribe ? String(fields.get('email')).trim() : '';
+      if (subscribe && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        throw new Error('Enter a valid email address.');
+      }
+      if (!snapshot.user && !storage('localStorage', guestUpdatesKey)) {
+        storage('localStorage', guestUpdatesKey, newId().replace(/-/g, ''));
+        if (!storage('localStorage', guestUpdatesKey)) throw new Error('Enable browser storage or sign in to manage updates.');
+      }
+      const button = form.querySelector('button[type=submit]');
+      const label = button.textContent;
+      button.textContent = subscribe ? 'Subscribing…' : 'Unsubscribing…';
+      try {
+        const result = await api('setSubscription', { eventId: event.id, subscribe, email });
+        snapshot.subscriptions = result.subscriptions;
+        snapshot.subscriptionEmails = result.subscriptionEmails;
+        snapshot.savedEmail = result.savedEmail;
+        if (window.location.hash === '#activity') {
+          syncActivityUpdates(event);
+          form.querySelector('button[type=submit]')?.focus({ preventScroll: true });
+        } else if (window.location.hash === eventLink(event) || el("event-updates")) {
+          render();
+          el('event-updates')?.querySelector('button').focus({ preventScroll: true });
+        }
+        announce(subscribe ? 'Subscribed to email updates.' : 'Unsubscribed from email updates.');
+      } finally {
+        button.textContent = label;
+      }
+    });
+  }
+
+  function renderDetail(event) {
+    if (!event) {
+      app.innerHTML = '<a class="breadcrumb" href="#markets">Markets</a><h1>Market unavailable</h1>';
+      return;
+    }
+    const state = Market.status(event);
+    const result = event.outcome==='VOID'?'Voided':event.choices[event.outcome];
+    const user = snapshot.user;
+    const limits = limitSummary(event);
+    const bets = (event.myBets || []).slice().reverse().map(bet => ({ event, bet }));
+    el('event-heading').innerHTML = `<a class="breadcrumb" href="#markets">Markets</a>
+      <div class="detail-heading"><div class="card-top">${icon(event)}<span class="category">${categoryLabel(event)}</span>${badge(event)}</div>
+        <h1>${html(event.title)}</h1><div class="hero-meta"><span>${closingLabel(event)}</span>
+        <span>${amount(pool(event), event)} pool</span><span>${event.bettorCount} ${event.bettorCount === 1 ? 'bettor' : 'bettors'}</span></div></div>
+      ${chatButton(event, true)}`;
+    app.innerHTML = `<div class="detail"><div class="stack"><section class="panel"><h2>Pool history</h2>${chart(event, 'detail-chart')}</section>
+        <section class="panel"><h2>Resolution rules</h2><p class="rules muted">${html(event.rules)}</p></section>
+        ${bettorPanel(event, user?.admin)}
+        ${event.outcome && user ? `<section class="panel"><h2>${practice(event) ? 'Practice settlement' : 'Settlement'}</h2>${settlementList(event)}</section>` : ''}</div>
+        <div class="stack"><section class="panel">
+          ${state === 'resolved' ? `<h2 class="result-heading">Result</h2>
+            <p class="result-value" data-outcome="${html(event.outcome)}">${html(result)}</p>`
+            : `<h2>${state === 'open' ? 'Place a bet' : 'Betting closed'}</h2>`}
+          ${state === 'open' ? trades(event) + `<p class="muted">Winners split the losing stakes in proportion to their winning bets. If no one picks the winner, no balances are due.</p>` : ''}
+          
+          ${state === 'open' && limits ? `<p class="muted">${html(limits)}</p>` : ''}
+          ${state === 'open' && user?.admin ? `<button class="button" type="button" data-edit-limits="${html(event.id)}">Edit bet limits</button> <button class="button" type="button" data-close-market="${html(event.id)}">Close betting</button>` : ''}
+          ${state === 'closed' ? `<p class="muted">The organizer can now confirm the outcome.</p>
+            ${user?.admin ? `<button class="button primary" type="button" data-resolve="${html(event.id)}">Resolve market</button>` : ''}` : ''}
+        </section>
+          ${user ? `<section class="panel"><h2>Your bets</h2>${betList(bets)}</section>` : ''}
+          ${live ? updatesPanel(event) : ''}</div></div>`;
+    if (live) bindUpdates(event);
+  }
+
+  function renderActivity() {
+    const items = snapshot.events.flatMap(event => event.myBets.map(bet => ({ event, bet })))
+      .sort((a, b) => b.bet.at.localeCompare(a.bet.at));
+    const balances = snapshot.events.filter(event => event.settlements.some(row => row.from === snapshot.user.id || row.to === snapshot.user.id));
+    app.innerHTML = `<div class="intro"><div><h1>My activity</h1><p>Your bets and settlement balances.</p></div></div>
+      <section class="panel"><h2>Your bets</h2>${betList(items, true)}</section>
+      <section class="panel"><h2>Your balances</h2>${balances.length ? `<ul class="list">${balances.map(event => {
+        const own = event.settlements.filter(row => row.from === snapshot.user.id || row.to === snapshot.user.id);
+        return `<li><div class="list-title"><a href="${eventLink(event)}"><strong>${html(event.title)}</strong></a></div>
+          <div class="meta">${own.filter(row => row.state !== 'paid').length} outstanding · ${own.filter(row => row.state === 'paid').length} paid</div></li>`;
+      }).join('')}</ul>` : '<p class="muted">No settlement balances yet.</p>'}</section>`;
+    app.querySelectorAll('.activity-updates').forEach(form => bindUpdates(eventFor(form.dataset.updateEvent), form));
+  }
+
+  function limitSummary(event) {
+    return [
+      event.minBetCents && `Minimum ${amount(event.minBetCents, event)}`,
+      event.maxBetCents && `Maximum ${amount(event.maxBetCents, event)}`
+    ].filter(Boolean).join(' · ');
+  }
+
+  function render() {
+    if (!snapshot) return;
+    slugs = marketSlugs(snapshot.events);
+    displayedStatuses = marketStatuses();
+    const route = window.location.hash.slice(1);
+    el('event-heading').replaceChildren();
+    let detail;
+    const user = snapshot.user;
+    const page = live && ['activity', 'balances'].includes(route) ? route : 'markets';
+    el('main-nav').hidden = false;
+    document.querySelectorAll('[data-nav]').forEach(link => {
+      if (link.dataset.nav === page) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+    const memberAction = live
+      ? '<button class="button" id="invite-friend" type="button">Invite</button>'
+      : '<span class="mode"><i class="dot"></i>Demo mode</span>';
+    el('header-tools').innerHTML = user ? memberAction + profileDropdown(user)
+      : '<button class="button primary" id="sign-in" type="button">Sign in</button>';
+    el('footer-mode').textContent = live ? 'Google Sheets' : 'Sample markets · saved in this browser';
+    if (!user && page !== 'markets') {
+      const title = page === 'activity' ? 'My activity' : 'Balance ledger';
+      app.innerHTML = `<section class="panel signin"><h1>${title}</h1>
+        <p class="muted">Enter your invite code to view your ${page === 'activity' ? 'bets' : 'balances'}.</p>${signinForm()}</section>`;
+      requestSubmit(el('signin'), fields => signIn(String(fields.get('invite')).trim()));
+    } else if (page === 'activity') renderActivity();
+    else if (page === 'balances') renderBalances();
+    else if (route.startsWith('market/')) {
+      let key = '';
+      try { key = decodeURIComponent(route.slice(7)); } catch { /* Ignore malformed market links. */ }
+      const slug = marketAliases.get(key) || key;
+      detail = eventFor(key) || snapshot.events.find(event => slugs.get(event.id) === slug);
+      // Replace legacy IDs and previous names without adding a history entry.
+      if (detail && window.location.hash !== eventLink(detail)) {
+        window.history.replaceState(window.history.state, '', eventLink(detail));
+      }
+      renderDetail(detail);
+    } else if (snapshot.events.length===1) {
+      detail=snapshot.events[0];
+      renderDetail(detail);
+      el('event-heading').querySelector('.breadcrumb')?.remove();
+    } else renderMarkets();
+    if (!live) {
+      el('main-nav').hidden=true;
+      el('header-tools').textContent='Preview';
+      el('footer-mode').textContent='Read-only preview';
+      document.querySelectorAll('[data-chat], .badge').forEach(item=>item.remove());
+      document.querySelectorAll('[data-bet]').forEach(button=>button.disabled=true);
+      const title=app.querySelector('.panel:has(.trade) h2');
+      if (title) title.textContent='Outcomes';
+      redraw();
+      return;
+    }
+    const target = detail && expandOnDetail ? detail :
+      (!route.startsWith('market/') && page === 'markets' && activeChat ? eventFor(activeChat.id) : null);
+    if (!target) closeChat();
+    else if (activeChat?.id !== target.id || activeChat.userId !== user?.id) openChat(target);
+    else activeChat.sync(target);
+    redraw();
+  }
+
+  function showModal(title, contents) {
+    modal.innerHTML = `<div class="modal-head"><h2 id="modal-title">${html(title)}</h2>
+      <button class="close" type="button" aria-label="Close dialog">×</button></div>${contents}`;
+    modal.querySelector('.close').addEventListener('click', () => { if (!waiting) modal.close(); });
+    if (!modal.open) modal.showModal();
+  }
+
+  function onSuccess(message, event) {
+    modal.close();
+    if (event && window.location.hash !== eventLink(event)) window.location.hash = eventLink(event);
+    render();
+    announce(message);
+  }
+
+  function confirmRemoval(event, id) {
+    const bet = event?.myBets?.find(item => item.id === id);
+    if (!bet || Market.status(event) !== 'open') return;
+    showModal('Remove bet?', `<form class="form" id="remove-bet">
+      <p>${html(event.title)}</p>
+      <p>This will remove your ${amount(bet.cents, event)} ${choice(event,bet.side)} bet. The removal will appear in the event log.</p>
+      <p class="form-error" role="alert"></p>
+      <button type="submit" class="button no">Confirm removal</button>
+      <button type="button" class="button quiet" id="keep-bet">Keep bet</button>
+    </form>`);
+    el('keep-bet').addEventListener('click', () => { if (!waiting) modal.close(); });
+    requestSubmit(el('remove-bet'), async () => {
+      snapshot = await api('removeBet', { eventId: event.id, id });
+      onSuccess('Bet removed.');
+    });
+  }
+
+  const hkdStops = [1000, 5000, 10000, 15000, 20000];
+
+  function stakeControls(input, minimum, maximum) {
+    const up = el('stake-up');
+    const down = el('stake-down');
+    const stops = hkdStops.filter(cents => cents >= minimum && cents <= maximum);
+    const descending = stops.slice().reverse();
+    function bindArrow(button, direction, findTarget) {
+      const target = () => findTarget(Market.parseStake(input.value) ?? 0);
+      const sync = () => {
+        const next = target();
+        button.disabled = next === undefined;
+        button.title = button.disabled ? direction + ' unavailable' : direction + ' to HKD ' + (next / 100).toFixed(2);
+        button.setAttribute('aria-label', button.title);
+      };
+      button.addEventListener('click', () => {
+        const next = target();
+        if (waiting || next === undefined) return;
+        input.value = (next / 100).toFixed(2);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      input.addEventListener('input', sync);
+      sync();
+    }
+    bindArrow(up, 'Increase', current => stops.find(cents => cents > current));
+    bindArrow(down, 'Decrease', current => descending.find(cents => cents < current));
+    input.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+      e.preventDefault();
+      (e.key === 'ArrowUp' ? up : down).click();
+    });
+  }
+
+  function openBet(event, side, stake = '', updates = { checked: true }) {
+    if (!event || Market.status(event) !== 'open') return;
+    if (!snapshot.user || (pagesSite && !session)) return promptToJoin(event, side, stake);
+    const requestId = newId();
+    const limits = limitSummary(event);
+    const minimum=event.minBetCents || 1;
+    const maximum=event.maxBetCents ?? Infinity;
+    const hkd = event.currency === 'HKD';
+    const initial = stake || (hkd ? (Math.max(minimum, Math.min(maximum, 5000)) / 100).toFixed(2) : '');
+    const offerUpdates = live && !snapshot.subscriptions?.includes(event.id);
+    showModal('Bet on '+event.choices[side], `<p class="muted dialog-text">${html(event.title)}</p>
+      <form class="form" id="bet-form" novalidate><div class="stake-field">
+        <label for="stake-amount">${practice(event) ? 'Stake in points' : 'Stake in ' + html(event.currency)}</label>
+        <div class="stake-row">
+          <input class="field" id="stake-amount" name="amount" required type="text" inputmode="decimal" placeholder="0.00"
+            value="${html(initial)}" autocomplete="off" maxlength="15" ${limits ? 'aria-describedby="bet-limits"' : ''} autofocus>
+          ${hkd ? `<button type="button" class="button" id="stake-up" aria-label="Increase stake">
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 13l6-6 6 6"/></svg></button>
+          <button type="button" class="button" id="stake-down" aria-label="Decrease stake">
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6"/></svg></button>` : ''}
+        </div>
+      </div>
+        ${limits ? `<p class="form-note muted" id="bet-limits">${html(limits)}</p>` : ''}
+        ${offerUpdates ? `<div class="bet-updates">
+          <label><input type="checkbox" name="subscribe" ${updates.checked ? 'checked' : ''}> Subscribe to event updates</label>
+          <input class="field" type="email" name="email" aria-label="Email address for event updates"
+            placeholder="Email address (optional)" value="${html(updates.email ?? snapshot.savedEmail)}"
+            maxlength="254" autocomplete="email" inputmode="email">
+        </div>` : ''}
+        <p class="form-error" role="alert"></p><button class="button primary" type="submit">Place bet</button></form>`);
+    const form = el('bet-form');
+    const input = form.elements.amount;
+    if (hkd) {
+      stakeControls(input, minimum, maximum);
+      if (!stake) input.select();
+    }
+    requestSubmit(form, async values => {
+      const cents = Market.parseStake(values.get('amount'));
+      if (!cents) throw new Error('Enter a positive amount with up to two decimal places.');
+      if (cents < minimum || cents > maximum) throw new Error('Enter a stake within the market’s bet limits.');
+      const signup = { checked: values.has('subscribe'), email: String(values.get('email') || '').trim() };
+      const subscribe = signup.checked && signup.email !== '';
+      if (subscribe && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(signup.email)) {
+        throw new Error('Enter a valid email address or uncheck Subscribe.');
+      }
+      try {
+        snapshot = await api('bet', { id: requestId, eventId: event.id, side, cents,
+          ...(subscribe ? { subscriptionEmail: signup.email } : {}) });
+      } catch (error) {
+        if (sessionExpired(error) && snapshot && !snapshot.user && !modal.open) {
+          return promptToJoin(event, side, values.get('amount'));
+        }
+        throw error;
+      }
+      let message = 'Bet recorded.';
+      if (subscribe) {
+        message = snapshot.subscriptions?.includes(event.id) ? 'Bet recorded. Subscribed to event updates.'
+          : 'Bet recorded. Email signup failed. You can subscribe under Email updates.';
+      }
+      if (snapshot.subscriptionUnavailable) {
+        message = 'Bet recorded. Refresh to check your email subscription.';
+      }
+      onSuccess(message, event);
+    });
+  }
+
+  function openBetLimits(event) {
+    if (!event || !snapshot.user?.admin || Market.status(event) !== 'open') return;
+    const value = cents => cents == null ? '' : (cents / 100).toFixed(2);
+    showModal('Edit bet limits', `<p class="muted dialog-text">${html(event.title)}</p>
+      <form class="form" id="bet-limits-form">
+        <label>Minimum per bet<input class="field" name="min" type="text" inputmode="decimal" maxlength="15"
+          value="${value(event.minBetCents)}" autocomplete="off" autofocus></label>
+        <label>Maximum per bet<input class="field" name="max" type="text" inputmode="decimal" maxlength="15"
+          value="${value(event.maxBetCents)}" autocomplete="off"></label>
+        <p class="form-note muted">Amounts are in ${practice(event) ? 'practice points' : event.currency}. Leave a field blank to clear that limit.</p>
+        <p class="form-error" role="alert"></p>
+        <button class="button primary" type="submit">Save bet limits</button>
+      </form>`);
+    requestSubmit(el('bet-limits-form'), async fields => {
+      const limits = Market.betLimitsFromUnits(fields.get('min'), fields.get('max'));
+      snapshot = await api('setBetLimits', { eventId: event.id, ...limits });
+      onSuccess('Bet limits updated.');
+    });
+  }
+
+
+  function openClose(event) {
+    if (!snapshot.user?.admin || Market.status(event)!=='open') return;
+    showModal('Close betting?',`<form class="form" id="close-betting">
+      <p>${html(event.title)}</p>
+      <p class="muted">This locks bets and stops removals immediately. You can choose the result after the meetup.</p>
+      <p class="form-error" role="alert"></p><button class="button primary" type="submit">Close betting now</button></form>`);
+    requestSubmit(el('close-betting'),async()=>{
+      snapshot=await api('close',{eventId:event.id});
+      onSuccess('Betting closed.', event);
+    });
+  }
+
+  function openResolve(event, outcome = '') {
+    if (!event || !snapshot.user.admin || Market.status(event) !== 'closed') return;
+    showModal('Resolve market', `<p class="muted dialog-text">${html(event.title)}</p><form class="form" id="resolve-form">
+      <p class="rules">${html(event.rules)}</p>
+      <label>Outcome<select class="field" name="outcome" required><option value="">Choose an outcome</option>${Market.SIDES.map(s=>`<option value="${s}">${choice(event,s)}</option>`).join('')}<option value="VOID">Void market</option></select></label>
+      <p class="form-error" role="alert"></p><button class="button primary" type="submit">Preview settlement</button></form>`);
+    const form = el('resolve-form');
+    form.elements.outcome.value = outcome;
+    requestSubmit(form, async values => {
+      const preview = await api('previewResolution', { eventId: event.id, outcome: values.get('outcome') });
+      showResolutionPreview(event, preview);
+    });
+  }
+
+  function showResolutionPreview(event, preview) {
+    const rows = preview.settlements;
+    showModal('Review settlement', `<form class="form" id="confirm-resolution">
+      <p><strong>${outcomeLabel(event,preview.outcome)}</strong></p>
+      ${rows.length ? `<ul class="list" aria-label="Proposed balances">${rows.map(row => `<li class="list-title">
+        <span>${html(row.fromName)} to ${html(row.toName)}</span><strong>${amount(row.cents, event)}</strong></li>`).join('')}</ul>` :
+        '<p class="muted">This outcome creates no balances.</p>'}
+      <p class="form-note muted">Confirming publishes the result and locks the outcome.</p>
+      <p class="form-error" role="alert"></p><div class="settle-buttons">
+      <button class="button primary" type="submit">Confirm outcome</button><button class="button" id="change-outcome" type="button">Change outcome</button></div></form>`);
+    el('change-outcome').addEventListener('click', () => { if (!waiting) openResolve(event, preview.outcome); });
+    requestSubmit(el('confirm-resolution'), async () => {
+      snapshot = await api('resolve', { eventId: event.id, outcome: preview.outcome });
+      onSuccess('Market resolved.', event);
+    });
+  }
+
+  function openSettlement(event, id) {
+    const row = event?.settlements.find(item => item.id === id);
+    if (!row || row.state === 'paid' || (!snapshot.user.admin && row.to !== snapshot.user.id)) return;
+    const balance = amount(row.cents, event);
+    const paymentRequest = ['CAD', 'USD'].includes(event.currency);
+    const venmo = event.currency === 'USD';
+    const service = venmo ? 'Venmo' : 'Interac e-Transfer';
+    // Apps Script's HTML rewriter can interpret slashes in inline URLs as comments.
+    const requestUrl = 'https:' + '/'.repeat(2) + (venmo ? 'venmo.com/' :
+      'www.interac.ca/en/how-to-use/interac-e-transfer/how-to-use-interac-e-transfer-request-money/');
+    const requestAction = venmo ? 'Open Venmo' : 'Interac instructions';
+    showModal(practice(event) ? 'Settle practice balance' : 'Settle balance', `<p class="dialog-text"><strong>${html(row.fromName)}</strong> owes <strong>${html(row.toName)}</strong> ${balance}.</p>
+      <div class="settle-buttons">
+        ${paymentRequest ? `<button class="button" type="button" id="show-request">Request via ${service}</button>` : ''}
+        ${row.state !== 'debt' ? '<button class="button" type="button" data-state="debt">Record debt</button>' : ''}
+        <button class="button" type="button" data-state="paid">Mark paid</button>
+      </div>
+      <p class="form-error" id="settlement-error" role="alert"></p><div id="payment-details" class="payment-details" hidden></div>`);
+    const details = el('payment-details');
+    el('show-request')?.addEventListener('click', () => {
+      details.hidden = false;
+      details.innerHTML = `<p class="muted">${live ?
+        (venmo ? 'The payee can enter these details in Venmo’s Pay or Request flow.' :
+          'The payee can enter these details in their bank’s Interac e-Transfer Request Money flow.') :
+        'This is a sample payment request for demo data.'}</p>
+        <label>Request details<textarea class="field" id="request-text" readonly></textarea></label>
+        <div class="settle-buttons"><button class="button" type="button" id="copy-request">Copy details</button>
+        ${live ? `<a class="button" href="${requestUrl}" target="_blank" rel="noopener noreferrer">${requestAction}</a>` : ''}</div>`;
+      el('request-text').value = [row.fromName, balance, 'Taoshi · ' + event.title].join('\n');
+      el('copy-request').addEventListener('click', async () => {
+        const field = el('request-text');
+        field.focus();
+        field.select();
+        try {
+          if (navigator.clipboard) await navigator.clipboard.writeText(field.value);
+          else if (!document.execCommand('copy')) throw new Error('Copy unavailable');
+          el('copy-request').textContent = 'Copied';
+        } catch { el('copy-request').textContent = 'Text selected'; }
+      });
+    });
+    modal.querySelectorAll('[data-state]').forEach(button => button.addEventListener('click', async () => {
+      const choices = [...modal.querySelectorAll('[data-state]')];
+      choices.forEach(item => { item.disabled = true; });
+      const error = el('settlement-error');
+      error.textContent = '';
+      waiting++;
+      refreshId++;
+      try {
+        snapshot = await api('settle', { eventId: event.id, transferId: id, state: button.dataset.state });
+        onSuccess(button.dataset.state === 'debt' ? 'Debt recorded.' : 'Balance marked paid.');
+      } catch (failure) {
+        error.textContent = errorText(failure);
+        choices.forEach(item => { item.disabled = false; });
+      } finally { waiting--; }
+    }));
+  }
+
+  // Start the write during the click, even on browsers that require a user
+  // gesture before the server has finished generating the link.
+  async function copyInvite(result) {
+    try {
+      if (navigator.clipboard?.write && window.ClipboardItem) {
+        const data = result.then(({ link }) => new Blob([link], { type: 'text/plain' }));
+        data.catch(() => {}); // The API error is displayed in the form.
+        await navigator.clipboard.write([new ClipboardItem({ 'text/plain': data })]);
+      } else {
+        const { link } = await result;
+        await navigator.clipboard.writeText(link);
+      }
+      return true;
+    } catch { return false; }
+  }
+
+  function openInvite() {
+    if (!live || !snapshot?.user || waiting) return;
+    showModal('Invite a friend', `<form class="form" id="invite-form">
+      <label>Nickname<input class="field" name="name" required maxlength="60" autocomplete="off" autofocus></label>
+      <p class="form-error" role="alert"></p>
+      <button class="button primary" type="submit">Invite</button></form>`);
+    const form = el('invite-form');
+    form.elements.name.focus();
+    requestSubmit(form, async fields => {
+      const name = String(fields.get('name')).trim();
+      if (!name) throw new Error('Enter a nickname.');
+      const button = form.querySelector('button[type=submit]');
+      button.textContent = 'Creating invite…';
+      form.elements.name.readOnly = true;
+      const result = api('inviteMember', { name });
+      const copied = copyInvite(result);
+      try {
+        const friend = await result;
+        showModal('Invite for ' + friend.name, `<div class="form">
+          <div class="invite-result">
+            <span id="link-label">Private sign-in link</span>
+            <div class="invite-row" role="group" aria-labelledby="link-label">
+              <span id="invite-link">${html(friend.link)}</span>
+              <button type="button" id="copy-invite" aria-label="Copy link" title="Copy link">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <rect x="8" y="8" width="13" height="13" rx="2.5"/>
+                  <path d="M15.5 5V4.5A2.5 2.5 0 0 0 13 2H4.5A2.5 2.5 0 0 0 2 4.5V13a2.5 2.5 0 0 0 2.5 2.5H5" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+            <p class="form-note" id="copy-status" role="status">Copying link…</p>
+          </div>
+        </div>`);
+        const field = el('invite-link');
+        const status = el('copy-status');
+        const selectLink = () => window.getSelection()?.selectAllChildren(field);
+        const report = success => {
+          status.textContent = success ? 'Link copied to clipboard.' : 'Select and copy the link manually.';
+          if (!success && field.isConnected) selectLink();
+        };
+        el('copy-invite').addEventListener('click', async () => {
+          try {
+            if (navigator.clipboard) await navigator.clipboard.writeText(friend.link);
+            else {
+              selectLink();
+              if (!document.execCommand('copy')) throw new Error();
+            }
+            report(true);
+          } catch { report(false); }
+        });
+        copied.then(report);
+      } finally {
+        form.elements.name.readOnly = false;
+        button.textContent = 'Invite';
+      }
+    });
+  }
+
+  function profileDropdown(user) {
+    return `<div class="profile-wrap">
+      <button class="avatar" id="profile" type="button" aria-label="Account for ${html(user.name)}"
+        aria-controls="profile-panel" aria-expanded="false">${html(initials(user.name))}</button>
+      <section class="profile-panel" id="profile-panel" aria-labelledby="profile-name" hidden>
+        <div class="modal-head"><h2 id="profile-name">${html(user.name)}</h2>
+          <button type="button" class="close" id="profile-close" aria-label="Close account">×</button></div>
+        <p class="dialog-text muted">${user.admin ? 'Market organizer' : 'Participant'} · ${live ? 'Google Sheets' : 'Demo account'}</p>
+        ${live ? `<div class="settle-buttons">
+          <button class="button primary" id="profile-invite" type="button">Invite a friend</button>
+          <button class="button" id="sign-out" type="button">Sign out</button>
+        </div>` : ''}
+      </section>
+    </div>`;
+  }
+
+  function setProfileOpen(open, restoreFocus = false) {
+    const panel = el('profile-panel');
+    if (!panel) return;
+    panel.hidden = !open;
+    const trigger = el('profile');
+    trigger.setAttribute('aria-expanded', String(open));
+    if (restoreFocus) trigger.focus({ preventScroll: true });
+  }
+
+  async function signOut() {
+    const current = session;
+    if (cookieSite) {
+      const button = el('sign-out');
+      button.disabled = true;
+      try {
+        await remote('', 'signOut');
+        clearSession();
+      } catch (error) {
+        announce(errorText(error));
+        button.disabled = false;
+      }
+      return;
+    }
+    clearSession();
+    if (current) remote(current, 'signOut').catch(() => {});
+  }
+
+  async function toggleBettorVisibility(event, button) {
+    if (!event || !snapshot.user?.admin || waiting) return;
+    const showBettors = !event.showBettors;
+    button.disabled = true;
+    waiting++;
+    refreshId++;
+    try {
+      snapshot = await api('setBettorVisibility', { eventId: event.id, showBettors });
+      render();
+      if (window.location.hash === eventLink(event)) app.querySelector('[data-bettor-visibility]')?.focus();
+      announce(showBettors ? 'Bettor names, sides, stakes and shares are public.' : 'The public bettor list is hidden.');
+    } catch (error) {
+      button.disabled = false;
+      announce(errorText(error));
+    } finally {
+      waiting--;
+    }
+  }
+
+  el('market-main').addEventListener('click', click => {
+    const button = click.target.closest('button');
+    if (!button) return;
+    const data = button.dataset;
+    if (data.chat) toggleChat(eventFor(data.chat));
+    if (data.bet) openBet(eventFor(data.bet), data.side);
+    if (data.removeBet) confirmRemoval(eventFor(data.event), data.removeBet);
+    if (data.closeMarket) openClose(eventFor(data.closeMarket));
+    if (data.resolve) openResolve(eventFor(data.resolve));
+    if (data.bettorVisibility) toggleBettorVisibility(eventFor(data.bettorVisibility), button);
+    if (data.editLimits) openBetLimits(eventFor(data.editLimits));
+    if (data.settlement) {
+      const event = eventFor(data.event) || snapshot.archivedBalanceEvents?.find(item => item.id === data.event);
+      openSettlement(event, data.settlement);
+    }
+    if (data.filter) {
+      filter = data.filter;
+      app.querySelectorAll('[data-filter]').forEach(item => item.setAttribute('aria-pressed', String(item.dataset.filter === filter)));
+      renderCards();
+    }
+  });
+  el('header-tools').addEventListener('click', event => {
+    if (waiting) return;
+    if (event.target.closest('#sign-in')) openSignIn();
+    if (event.target.closest('#invite-friend')) openInvite();
+    if (event.target.closest('#profile')) setProfileOpen(el('profile-panel').hidden);
+    if (event.target.closest('#profile-close')) setProfileOpen(false, true);
+    if (event.target.closest('#profile-invite')) {
+      setProfileOpen(false, true);
+      openInvite();
+    }
+    if (event.target.closest('#sign-out')) signOut();
+  });
+  function dismissOutsideProfile(event) {
+    if (el('profile-panel')?.hidden === false && !event.target.closest('.profile-wrap')) setProfileOpen(false);
+  }
+  window.addEventListener('pointerdown', dismissOutsideProfile);
+  window.addEventListener('focusin', dismissOutsideProfile);
+  window.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || modal.open || waiting) return;
+    if (el('profile-panel')?.hidden === false) setProfileOpen(false, true);
+    else if (activeChat) closeChat(true);
+  });
+  modal.addEventListener('click', event => {
+    if (event.target === modal && !waiting) modal.close();
+  });
+  modal.addEventListener('cancel', event => { if (waiting) event.preventDefault(); });
+  window.addEventListener('resize', () => activeChat ? sizeChat() : redraw());
+  const hasInvite = () => siteApi && /^#invite(?:\/|$)/.test(window.location.hash);
+  window.addEventListener('hashchange', () => {
+    closeChat();
+    if (hasInvite()) {
+      // Isolate a new account from an in-flight form submission.
+      if (waiting) window.location.reload();
+      else start();
+      return;
+    }
+    render();
+    window.scrollTo(0, 0);
+    el('market-main').focus({ preventScroll: true });
+  });
+  window.addEventListener('storage', event => {
+    if (snapshot && event.key?.startsWith('taoshi-chat-read:')) refreshChatButtons();
+    if (event.key === sessionKey && session && event.oldValue === session && event.newValue !== session) {
+      clearSession();
+    }
+  });
+
+  function editingPage() {
+    return el('profile-panel')?.hidden === false || document.activeElement === el('search') ||
+      Array.from(document.querySelectorAll('#event-updates input, .activity-updates input')).some(editingEmail);
+  }
+
+  async function refresh() {
+    if (!snapshot || !live || waiting || modal.open || document.hidden || editingPage()) return;
+    const id = ++refreshId;
+    try {
+      const next = await api('state');
+      if (id !== refreshId || waiting || modal.open || editingPage()) return;
+      const changed = JSON.stringify(next) !== JSON.stringify(snapshot);
+      snapshot = next;
+      if (changed) render();
+      activeChat?.connection(true);
+    } catch { activeChat?.connection(false); }
+  }
+
+  function marketStatuses() {
+    return snapshot.events.map(event => Market.status(event)).join(',');
+  }
+
+  async function start() {
+    if (!live) {
+      snapshot=Market.browse([{
+        id:'first-words',title:'What are Tao’s first words when we meet up?',
+        choices:{A:'What’s up?',B:'Where are you?',C:'Something else'},
+        rules:'Use the first words Tao says to our group in person at the next meetup. Match the opening phrase, ignoring case and punctuation. Anything else counts as “Something else”. Earlier texts and calls do not count. Void if the meetup falls through or the first words cannot be verified.',
+        openedAt:new Date().toISOString(),bets:[],removedBets:[],minBetCents:1000,maxBetCents:20000
+      }]);
+      render();
+      return;
+    }
+    if (siteApi) {
+      const id = ++refreshId;
+      if (pagesSite) session = storage('sessionStorage', sessionKey) || storage('localStorage', sessionKey) || '';
+      let inviteError = '';
+      if (hasInvite()) {
+        const code = window.location.hash.slice('#invite/'.length);
+        window.history.replaceState(null, '', '#markets');
+        modal.close();
+        snapshot = undefined;
+        el('header-tools').replaceChildren();
+        el('event-heading').replaceChildren();
+        app.innerHTML = '<p class="loading">Signing you in…</p>';
+        try {
+          if (!/^ts_[a-f0-9]{32}$/.test(code)) throw new Error('Enter a valid invite code.');
+          await signIn(code, id);
+          announce('Signed in as ' + snapshot.user.name);
+          return;
+        } catch (error) {
+          if (id !== refreshId) return;
+          inviteError = /valid invite code|invite code is invalid/.test(errorText(error))
+            ? 'This link is invalid or has been revoked. Ask the organizer for a new link.'
+            : 'Couldn’t verify this link. Reopen it to try again.';
+        }
+      }
+      const activeSession = session;
+      try {
+        const next = await (siteApi ? remote(activeSession, 'state') : api('state'));
+        if (id !== refreshId || activeSession !== session) return;
+        snapshot = next;
+        render();
+        if (inviteError) {
+          const current = snapshot.user ? ' You’re still signed in as ' + snapshot.user.name + '.' : '';
+          openSignIn(inviteError + current);
+        }
+      } catch (error) {
+        if (id !== refreshId || activeSession !== session) return;
+        if (pagesSite && activeSession && sessionExpired(error)) return clearSession(errorText(error));
+        app.innerHTML = `<section class="panel signin"><h1>Couldn’t load markets</h1>
+          <p class="muted" role="alert">${html(errorText(error))}</p><button class="button primary" id="retry-signin" type="button">Try again</button></section>`;
+        el('retry-signin').addEventListener('click', start);
+      }
+      return;
+    }
+  }
+  if (live) {
+    let marketTick = false;
+    window.setInterval(() => {
+      marketTick = !marketTick;
+      if (activeChat || !marketTick) refresh();
+    }, 20000);
+  }
+  window.setInterval(() => {
+    if (!activeChat?.current() || document.hidden) return;
+    activeChat.markRead();
+  }, 1000);
+  window.setInterval(() => {
+    if (snapshot && !waiting && !modal.open && displayedStatuses !== marketStatuses() && !editingPage()) render();
+  }, 5000);
+  start();
+})();
+  </script>
+</body>
+</html>
