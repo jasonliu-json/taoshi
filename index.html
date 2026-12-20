@@ -409,7 +409,7 @@ textarea.field { resize: vertical; min-height: 85px; }
 }
 
 /* Three outcomes use the same palette throughout the market and trading floor. */
-.pill-a, [data-outcome="A"] { --tone:#a4f1bb; }
+.pill-a, [data-outcome="A"] { --tone:#d5acff; }
 .pill-b, [data-outcome="B"] { --tone:#88c3ff; }
 .pill-c, [data-outcome="C"] { --tone:#ffc079; }
 .pill-a,.pill-b,.pill-c,.floor-position[class*="pill-"],.result-value[data-outcome]:not([data-outcome="VOID"]) { color:var(--tone); }
@@ -951,7 +951,7 @@ const Market = (() => {
     return `<span class="badge ${state}">${label}</span>`;
   }
 
-  const colors = ['#a4f1bb','#88c3ff','#ffc079'];
+  const colors = ['#d5acff','#88c3ff','#ffc079'];
   const percentText = number => Number(number.toFixed(1)) + '%';
   const choice = (event, side) => html(event.choices[side]);
   const pool = event => Market.total(event.pools);
